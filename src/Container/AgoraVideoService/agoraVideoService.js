@@ -130,9 +130,9 @@ const handleUserjoined = async (user, mediatype) => {
     temp.id = user.uid;
     container.append(temp);
     user?.videoTrack?.play(temp);
-    if (user.uid.includes("_screenShare")) {
+    if (user.uid.includes("-screenShare")) {
       console.log(`ScreenShare by ${user.uid}`);
-      const meshName = user.uid.split("_")[1];
+      const meshName = user.uid.split("-")[1];
       screenShareonMesh(user.videoTrack, meshName);
       return;
     }
@@ -159,9 +159,9 @@ const handleUserjoined = async (user, mediatype) => {
 const handleUnpublished = (user, mediaType) => {
   if (mediaType == "video") {
     document.getElementById(user.uid)?.remove();
-    if (user.uid.includes("_screenShare")) {
+    if (user.uid.includes("-screenShare")) {
       console.log(`ScreenShare stopped by ${user.uid}`);
-      const meshName = user.uid.split("_")[1];
+      const meshName = user.uid.split("-")[1];
       resetTexture(meshName);
       return;
     }
@@ -219,9 +219,9 @@ const toggleVideo = async () => {
 };
 
 export const startScreenShare = async () => {
-  const uid = `${store.getState().UserReducer.userData.sId}_${
+  const uid = `${store.getState().UserReducer.userData.sId}-${
     currentSelectedMesh.name
-  }_screenShare`;
+  }-screenShare`;
   const CHANNEL = "mainChannel";
 
   let appID;

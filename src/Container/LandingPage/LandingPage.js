@@ -54,6 +54,7 @@ function LandingPage({ setauth }) {
         src="/video thumbnail.mp4"
         autoPlay={true}
         muted={true}
+        loop={true}
         style={{
           height: "100% ",
           width: "100%",

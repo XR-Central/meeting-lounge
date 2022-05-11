@@ -239,19 +239,16 @@ export const localUserLeave = async (sId, roomID) => {
 
 export const addAgoraVideo = (UID, ms) => {
   const uid = UID;
-  console.log(uid);
   let videoPlane;
 
   if (currentScene == null) {
     return;
   }
   const mesh = currentScene.getMeshByName(uid);
-  console.log(mesh);
   if (ms != undefined && mesh != undefined) {
     mesh.getChildMeshes().forEach((mesh) => {
       if (mesh.name === "videoPlane") {
         videoPlane = mesh;
-        console.log(videoPlane);
       }
     });
 
