@@ -8,6 +8,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import { useNavigate } from "react-router-dom";
 import { store } from "../../Redux/redux";
 import { ADD_USER_INFO } from "../../Redux/actions/userDataAction";
+import FooterComponent from "./Footer/Footer";
 
 const Form = ({ setopenModal, setauth }) => {
   const navigate = useNavigate();
@@ -49,7 +50,14 @@ const Form = ({ setopenModal, setauth }) => {
 function LandingPage({ setauth }) {
   const [openModal, setopenModal] = useState(false);
   return (
-    <>
+    <div
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        width: "100%",
+        height: "100%",
+      }}
+    >
       <video
         src="/video thumbnail.mp4"
         autoPlay={true}
@@ -62,6 +70,7 @@ function LandingPage({ setauth }) {
           objectFit: "cover",
         }}
       ></video>
+
       <div
         className="landing_root"
         style={{ background: "transparent", position: "absolute" }}
@@ -84,13 +93,15 @@ function LandingPage({ setauth }) {
           <img src={MetaQubeLogo} />
         </div>
       </div>
+      <FooterComponent />
+
       <DialogBox
         open={openModal}
         maxWidth={"xs"}
         Content={<Form setopenModal={setopenModal} setauth={setauth} />}
         backgroundColor={"white"}
       />
-    </>
+    </div>
   );
 }
 

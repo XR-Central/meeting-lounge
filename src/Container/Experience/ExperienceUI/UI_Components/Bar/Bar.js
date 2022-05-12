@@ -8,7 +8,7 @@ import emojiselectedLogo from "../../Assets/emojiSelected.png";
 import camera from "../../Assets/camera.png";
 
 import "./Bar.css";
-import { List, ListItem, ListItemButton } from "@mui/material";
+import { List, ListItem, ListItemButton, Tooltip } from "@mui/material";
 import { useSelector } from "react-redux";
 import {
   startScreenShare,
@@ -25,12 +25,15 @@ import AddReactionIcon from "@mui/icons-material/AddReaction";
 import PresentToAllIcon from "@mui/icons-material/PresentToAll";
 import CancelPresentationIcon from "@mui/icons-material/CancelPresentation";
 import MapsHomeWorkIcon from "@mui/icons-material/MapsHomeWork";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 import {
   loadZone1,
   loadZone2,
   resetTexture,
   switchZone,
 } from "../../../Viewer";
+import { store } from "../../../../../Redux/redux";
+import { UPDATE_ZONE } from "../../../../../Redux/actions/userDataAction";
 
 const reactions = [
   {
@@ -66,15 +69,9 @@ const reactions = [
 const zonesData = [
   {
     zoneName: "Lounge",
-    onclick: () => {
-      loadZone1();
-    },
   },
   {
     zoneName: "Atrium",
-    onclick: () => {
-      loadZone2();
-    },
   },
 ];
 
@@ -88,7 +85,8 @@ function Bar({
   startAnim,
   takeSelfie,
 }) {
-  const userData = useSelector((state) => state.UserReducer.userData);
+  const userCount = useSelector((state) => state.UserReducer.userCount);
+  const selectedZone = useSelector((state) => state.UserReducer.zoneData);
 
   const videoMuted = useSelector(
     (state) => state.VideoReducer.localAgoraData.videoMuted
@@ -120,35 +118,69 @@ function Bar({
   const zones = () => {
     return (
       <List style={{ padding: 0 }}>
-        {zonesData.map((e) => (
-          <ListItem key={e.zoneName} button onClick={e.onclick}>
-            {e.zoneName}
+        {selectedZone != "Atrium" && (
+          <ListItem
+            button
+            onClick={() => {
+              loadZone2();
+              store.dispatch(UPDATE_ZONE("Atrium"));
+            }}
+          >
+            Atrium
           </ListItem>
-        ))}
+        )}
+        {selectedZone != "Lounge" && (
+          <ListItem
+            button
+            onClick={() => {
+              loadZone1();
+              store.dispatch(UPDATE_ZONE("Lounge"));
+            }}
+          >
+            Lounge
+          </ListItem>
+        )}
       </List>
     );
   };
 
   return (
     <div>
+      <div className="usersCount_container">
+        <PersonOutlineIcon />
+        <text style={{ fontWeight: "bold" }}>{userCount}</text>
+      </div>
       <div className="left_container">
-        <button
-          className="exp_BTN"
-          onClick={() => {
-            toggleVideo();
-          }}
+        <Tooltip
+          placement="top"
+          title={<text style={{ fontSize: "0.8rem" }}>Camera</text>}
+          arrow
         >
-          {videoMuted ? <VideocamOffIcon /> : <VideocamIcon />}
-        </button>
+          <button
+            className="exp_BTN"
+            onClick={() => {
+              toggleVideo();
+            }}
+          >
+            {videoMuted ? <VideocamOffIcon /> : <VideocamIcon />}
+          </button>
+        </Tooltip>
 
-        <button
-          className="exp_BTN"
-          onClick={() => {
-            toggleAudio();
-          }}
+        <Tooltip
+          placement="top"
+          title={<text style={{ fontSize: "0.8rem" }}>Mic</text>}
+          arrow
         >
-          {audioMuted ? <MicOffIcon /> : <MicIcon />}
-        </button>
+          <button
+            className="exp_BTN"
+            onClick={() => {
+              toggleAudio();
+            }}
+          >
+            {audioMuted ? <MicOffIcon /> : <MicIcon />}
+          </button>
+        </Tooltip>
+
         {currentMesh && (
           <button
             className="exp_BTN"
@@ -164,38 +196,61 @@ function Bar({
           </button>
         )}
       </div>
+
       <div className="right_container">
-        <button
-          className="exp_BTN"
-          onClick={(e) => {
-            handleClick(e);
-            setcontent(zones);
-            setwidth("8em");
-            setisBottom(true);
-          }}
+        <Tooltip
+          placement="top"
+          title={<text style={{ fontSize: "0.8rem" }}>Select Zone</text>}
+          arrow
         >
-          {<MapsHomeWorkIcon />}
-        </button>
-        <button
-          className="exp_BTN"
-          onClick={() => {
-            takeSelfie();
-          }}
+          <button
+            className="exp_BTN"
+            onClick={(e) => {
+              handleClick(e);
+              setcontent(zones);
+              setwidth("8em");
+              setisBottom(true);
+            }}
+          >
+            {<MapsHomeWorkIcon />}
+          </button>
+        </Tooltip>
+
+        <Tooltip
+          placement="top"
+          title={<text style={{ fontSize: "0.8rem" }}>Take Selfie</text>}
+          arrow
         >
-          {<CameraIcon />}
-        </button>
-        <button
-          id="Emoji"
-          className="exp_BTN"
-          onClick={(e) => {
-            handleClick(e);
-            setcontent(Emoji);
-            setwidth("8em");
-            setisBottom(true);
-          }}
+          <button
+            className="exp_BTN"
+            onClick={() => {
+              takeSelfie();
+            }}
+          >
+            {<CameraIcon />}
+          </button>
+        </Tooltip>
+
+        <Tooltip
+          placement="top"
+          title={
+            <text style={{ fontSize: "0.8rem" }}>Click to Play Emotes</text>
+          }
+          arrow
         >
-          {<AddReactionIcon />}
-        </button>
+          <button
+            id="Emoji"
+            className="exp_BTN"
+            onClick={(e) => {
+              handleClick(e);
+              setcontent(Emoji);
+              setwidth("8em");
+              setisBottom(true);
+            }}
+          >
+            {<AddReactionIcon />}
+          </button>
+        </Tooltip>
       </div>
     </div>
   );

@@ -14,19 +14,13 @@
 .landing_nav img {
   position: fixed;
   margin-top: 1em;
+  margin-left: 2em;
 }
-.landing_nav img:first-child {
-  left: 0;
-  margin-left: var(--margin);
-}
-.landing_nav img:last-child {
-  right: 0;
-  margin-right: var(--margin);
-}
+
 .landing_Bottom img {
   position: fixed;
   right: 0;
-  bottom: 0;
+  bottom: 10%;
   margin: 1em;
 }
 .landing_center {

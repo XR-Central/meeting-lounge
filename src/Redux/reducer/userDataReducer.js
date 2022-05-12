@@ -1,6 +1,7 @@
 const userInitialState = {
   userData: {},
   userCount: 0,
+  zoneData: "Lounge",
 };
 
 export const userReducer = (state = userInitialState, action) => {
@@ -12,7 +13,7 @@ export const userReducer = (state = userInitialState, action) => {
       };
     }
     case "UPDATE_ZONE": {
-      return { ...state, BMWZone: action.data };
+      return { ...state, zoneData: action.data };
     }
     case "UPDATE_USER_COUNT": {
       return {

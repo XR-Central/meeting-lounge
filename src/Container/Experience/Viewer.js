@@ -19,6 +19,8 @@ import {
   joinCall,
   startScreenShare,
 } from "../AgoraVideoService/agoraVideoService";
+import { store } from "../../Redux/redux";
+import { UPDATE_ZONE } from "../../Redux/actions/userDataAction";
 
 export let currentSelectedMesh = null;
 export let screenShareonMesh = null;
@@ -223,9 +225,9 @@ class Viewer extends Component<Props, {}> {
         rootMesh.scaling = new BABYLON.Vector3(1.6, 1.6, -1.6);
 
         enableNavigation(rootMesh);
-        this.height = 1.2;
+        this.height = 1.3;
         this.camera.alpha = 3.13;
-        this.camera.beta = 1.385;
+        this.camera.beta = 1.5;
         localPlayer.parent.position = new BABYLON.Vector3(2, 1.3, -8.5);
         localPlayer.parent.rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
 
