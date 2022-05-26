@@ -2,7 +2,7 @@ import React, { Component } from "react";
 import * as BABYLON from "babylonjs";
 import "babylonjs-loaders";
 
-import mainModel from "../../assets/XRC New Lounge(For Mobile).glb";
+import mainModel from "../../assets/Experience_Lounge4.glb";
 import zone from "../../assets/MeetnGreet_Mobile.glb";
 
 import BabylonScene from "./Scene";
@@ -21,6 +21,7 @@ import {
 } from "../AgoraVideoService/agoraVideoService";
 import { store } from "../../Redux/redux";
 import { UPDATE_ZONE } from "../../Redux/actions/userDataAction";
+import DeviceDetector from "device-detector-js";
 
 export let currentSelectedMesh = null;
 export let screenShareonMesh = null;
@@ -29,6 +30,7 @@ export let loadZone1 = null;
 export let loadZone2 = null;
 export let resetTexture = null;
 export let resetMeshEvents = null;
+export let screenShared = false;
 
 type Props = {
   setopenModal: any,
@@ -36,6 +38,7 @@ type Props = {
   setModalfullScreen: any,
   setcolor: any,
   setisloading: any,
+  setisExpLoading: any,
   setpercent: any,
   setModalContent: any,
   setcurrentMesh: any,
@@ -56,6 +59,7 @@ class Viewer extends Component<Props, {}> {
     loadZone2 = this.setupZone;
     resetTexture = this.resetTextureonMesh;
     resetMeshEvents = this.resetActionManager;
+    this.device = null;
     this.state = {};
   }
   onSceneMount = (e: SceneEventArgs) => {
@@ -75,18 +79,9 @@ class Viewer extends Component<Props, {}> {
       joinCall("mainChannel");
     });
 
-    engine.hideLoadingUI();
+    this.props.setisExpLoading(true);
 
-    document.onkeydown = (e) => {
-      if (e.key === "z") {
-        currentSelectedMesh = null;
-        this.setupZone();
-      }
-      if (e.key === "x") {
-        currentSelectedMesh = null;
-        this.setupScene();
-      }
-    };
+    engine.hideLoadingUI();
 
     engine.runRenderLoop(() => {
       if (scene) {
@@ -111,7 +106,7 @@ class Viewer extends Component<Props, {}> {
       this.scene
     );
     this.camera.attachControl(this.canvas, false);
-    // this.camera.checkCollisions = true;
+    this.camera.checkCollisions = true;
     this.camera.fov = 1;
     this.camera.minZ = 0;
     this.camera.upperRadiusLimit = 7.5;
@@ -123,6 +118,10 @@ class Viewer extends Component<Props, {}> {
 
     this.camera.keysLeft.push(68);
     this.camera.keysRight.push(65);
+
+    const deviceDetector = new DeviceDetector();
+    const userAgent = window.navigator.userAgent;
+    this.device = deviceDetector.parse(userAgent);
   };
 
   setupLights = () => {
@@ -205,6 +204,16 @@ class Viewer extends Component<Props, {}> {
   };
 
   setupScene = () => {
+    if (screenShared) {
+      window.enqueueSnackbar(
+        "Please stop screen sharing and then try again !",
+        {
+          variant: "info",
+          autoHideDuration: 4000,
+        }
+      );
+      return;
+    }
     if (currentLoadedModel) {
       let childMeshes = currentLoadedModel.getChildMeshes();
       childMeshes.forEach((mesh) => {
@@ -213,12 +222,15 @@ class Viewer extends Component<Props, {}> {
       currentLoadedModel.dispose();
       currentLoadedModel = null;
     }
+    this.props.setisExpLoading(true);
     BABYLON.SceneLoader.ImportMesh(
       "",
       mainModel,
       "",
       this.scene,
       (loadedMeshes) => {
+        store.dispatch(UPDATE_ZONE("Lounge"));
+
         let rootMesh = loadedMeshes[0];
         currentLoadedModel = rootMesh;
 
@@ -228,7 +240,7 @@ class Viewer extends Component<Props, {}> {
         this.height = 1.3;
         this.camera.alpha = 3.13;
         this.camera.beta = 1.5;
-        localPlayer.parent.position = new BABYLON.Vector3(2, 1.3, -8.5);
+        localPlayer.parent.position = new BABYLON.Vector3(-7.494, 1.3, -0.046);
         localPlayer.parent.rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
 
         let meshes = [{ meshName: "MainScreen" }];
@@ -246,17 +258,55 @@ class Viewer extends Component<Props, {}> {
           tv["thumbnail"] = texture;
         });
 
+        let materials = [
+          { materialName: "Sofa_B", ambientTex: "/Sofa_B_AO.jpg" },
+          { materialName: "Wooden_Plank", ambientTex: "/Wooden_Plank_AO.jpg" },
+        ];
+
+        let unlitMaterials = [
+          "Curtain_Unlit",
+          "Fabrics_Unlit",
+          "Plants_Unlit",
+          "Shell_Unlit",
+          "XRC_Logo_Unlit",
+        ];
+
+        materials.forEach((element) => {
+          let material = this.scene.getMaterialByName(element.materialName);
+          let texture = new BABYLON.Texture(
+            element.ambientTex,
+            this.scene,
+            true,
+            false
+          );
+          material.ambientTexture = texture;
+        });
+
+        unlitMaterials.forEach((element) => {
+          let material = this.scene.getMaterialByName(element);
+          material.unlit = true;
+        });
+
         this.bindMeshInteraction(meshes);
-        this.props.setisloading(false);
-        // this.scene.debugLayer.show();
+        this.props.setisExpLoading(false);
       },
       (e) => {
-        this.props.setpercent(Math.floor((e.loaded / 4538368) * 100));
+        this.props.setpercent(Math.floor((e.loaded / 2557528) * 100));
       }
     );
   };
 
   setupZone = () => {
+    if (screenShared) {
+      window.enqueueSnackbar(
+        "Please stop screen sharing and then try again !",
+        {
+          variant: "info",
+          autoHideDuration: 4000,
+        }
+      );
+      return;
+    }
     if (currentLoadedModel) {
       let childMeshes = currentLoadedModel.getChildMeshes();
       childMeshes.forEach((mesh) => {
@@ -265,34 +315,46 @@ class Viewer extends Component<Props, {}> {
       currentLoadedModel.dispose();
       currentLoadedModel = null;
     }
-    BABYLON.SceneLoader.ImportMesh("", zone, "", this.scene, (loadedMeshes) => {
-      let rootMesh = loadedMeshes[0];
-      rootMesh.position = new BABYLON.Vector3(0, 200, 0);
-      localPlayer.parent.position = new BABYLON.Vector3(-0.246, 201.3, 3.019);
-      localPlayer.parent.rotation = new BABYLON.Vector3.Zero();
-      this.height = 201.3;
-      this.camera.alpha = 1.57;
-      this.camera.beta = 1.3;
-      currentLoadedModel = rootMesh;
-      enableNavigation(rootMesh);
-      let meshes = [{ meshName: "Screen_A" }, { meshName: "Screen_B" }];
-      meshes.forEach((mesh) => {
-        const mat = new BABYLON.StandardMaterial(`${mesh.meshName}_mat`);
-        let tv = this.scene.getMeshByName(mesh.meshName);
-        let texture = new BABYLON.Texture(
-          "/video thumbnailss.jpg",
-          this.scene,
-          false,
-          false
-        );
-        mat.emissiveTexture = texture;
-        tv["thumbnail"] = texture;
-        tv.material = mat;
-      });
-      this.bindMeshInteraction(meshes);
-      this.props.setisloading(false);
-      // this.scene.debugLayer.show();
-    });
+    this.props.setisExpLoading(true);
+
+    BABYLON.SceneLoader.ImportMesh(
+      "",
+      zone,
+      "",
+      this.scene,
+      (loadedMeshes) => {
+        store.dispatch(UPDATE_ZONE("Atrium"));
+
+        let rootMesh = loadedMeshes[0];
+        rootMesh.position = new BABYLON.Vector3(0, 200, 0);
+        localPlayer.parent.position = new BABYLON.Vector3(-0.246, 201.3, 3.019);
+        localPlayer.parent.rotation = new BABYLON.Vector3.Zero();
+        this.height = 201.3;
+        this.camera.alpha = 1.57;
+        this.camera.beta = 1.3;
+        currentLoadedModel = rootMesh;
+        enableNavigation(rootMesh);
+        let meshes = [{ meshName: "Screen_A" }, { meshName: "Screen_B" }];
+        meshes.forEach((mesh) => {
+          const mat = new BABYLON.StandardMaterial(`${mesh.meshName}_mat`);
+          let tv = this.scene.getMeshByName(mesh.meshName);
+          let texture = new BABYLON.Texture(
+            "/video thumbnailss.jpg",
+            this.scene,
+            false,
+            false
+          );
+          mat.emissiveTexture = texture;
+          tv["thumbnail"] = texture;
+          tv.material = mat;
+        });
+        this.bindMeshInteraction(meshes);
+        this.props.setisExpLoading(false);
+      },
+      (e) => {
+        this.props.setisExpLoading(true);
+      }
+    );
   };
 
   bindMeshInteraction = (meshes) => {
@@ -305,8 +367,24 @@ class Viewer extends Component<Props, {}> {
           BABYLON.ActionManager.OnPickTrigger,
           (e) => {
             currentSelectedMesh = e.meshUnderPointer;
-            if (!currentSelectedMesh.metadata["screenShared"])
-              startScreenShare();
+            if (
+              !currentSelectedMesh.metadata["screenShared"] &&
+              !screenShared
+            ) {
+              if (this.device.device.type === "desktop") {
+                startScreenShare();
+                screenShared = true;
+              } else {
+                window.enqueueSnackbar(
+                  "Please use desktop for screen share !",
+                  {
+                    variant: "info",
+                    autoHideDuration: 4000,
+                  }
+                );
+              }
+            }
+
             // this.props.setcurrentMesh(currentSelectedMesh);
           }
         )
@@ -336,6 +414,7 @@ class Viewer extends Component<Props, {}> {
     if (screenshareMesh) {
       screenshareMesh.material.emissiveTexture = screenshareMesh.thumbnail;
       screenshareMesh.metadata["screenShared"] = false;
+      screenShared = false;
     }
   };
 

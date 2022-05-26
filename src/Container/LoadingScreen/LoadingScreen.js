@@ -6,11 +6,6 @@ import XRCLogo from "./Assets/XRLogo.png";
 import { FadeElement } from "../../Constants/constants";
 
 function LoadingScreen({ percent, isloading }) {
-  useEffect(() => {
-    if (!isloading) {
-      FadeElement("loadingRoot", 5);
-    }
-  }, [isloading]);
   return (
     <div id="loadingRoot" className="loading_root">
       <div className="center_container">

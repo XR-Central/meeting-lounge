@@ -8,6 +8,7 @@ import optionsSelected from "./Assets/optionsSelected.png";
 import { store } from "../../../Redux/redux";
 import Bar from "./UI_Components/Bar/Bar";
 import MenuComponent from "./UI_Components/Menu/Menu";
+import { useSnackbar } from "notistack";
 
 function ExperienceUI({
   isloading,
@@ -26,6 +27,8 @@ function ExperienceUI({
   const [anchorEl, setAnchorEl] = useState(null);
   const [target, settarget] = useState(null);
 
+  const { enqueueSnackbar } = useSnackbar();
+
   const handleClose = () => {
     setAnchorEl(null);
     settarget(null);
@@ -39,6 +42,10 @@ function ExperienceUI({
   const onClose = () => {
     setopenModal(false);
   };
+
+  useEffect(() => {
+    window["enqueueSnackbar"] = enqueueSnackbar;
+  }, []);
 
   const menu = () => {
     return (

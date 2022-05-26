@@ -70,9 +70,9 @@ export const spawnRemotePlayer = async (userId, name, scene, avatarConfig) => {
       setCharacter(remotePlayer, avatarConfig);
 
       //anim
-      remotePlayer.onAfterWorldMatrixUpdateObservable.add(() => {
-        runningAnim.play(false);
-      });
+      // remotePlayer.onAfterWorldMatrixUpdateObservable.add(() => {
+      //   runningAnim.play(false);
+      // });
 
       addAgoraVideo(
         userId,
@@ -216,7 +216,7 @@ export const joinRoom = (scene, avatarConfig, room, name) => {
         mesh.setEnabled(true);
       }
 
-      // mesh.animations[5].play(false);
+      mesh.animations[0].play(false);
     }
   });
 };
@@ -228,7 +228,7 @@ const generateRandomPosition = (min, max) => {
 export const onAnimPlayed = (animName) => {
   socket.emit("emote", {
     sId: socket.id,
-    room: "Room",
+    room: "meetingRoom",
     animName: animName,
   });
 };

@@ -79,6 +79,19 @@
   right: 0;
   top: 0;
 }
+.landing_text {
+  font-size: 2rem;
+  font-weight: bold;
+  color: black;
+  font-weight: 800;
+}
+.landing_text1 {
+  font-size: 3rem;
+  font-weight: bold;
+  color: black;
+  font-weight: 600;
+}
+
 .landing_center .firstheading {
   font-size: 50px;
   width: fit-Content;
@@ -107,5 +120,11 @@
   .landing_center .custom_BTN {
     width: 187px;
     font-size: 14px;
+  }
+  .landing_text {
+    font-size: 1.4rem;
+  }
+  .landing_text1 {
+    font-size: 2rem;
   }
 }

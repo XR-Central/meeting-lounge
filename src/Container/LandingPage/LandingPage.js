@@ -9,6 +9,7 @@ import { useNavigate } from "react-router-dom";
 import { store } from "../../Redux/redux";
 import { ADD_USER_INFO } from "../../Redux/actions/userDataAction";
 import FooterComponent from "./Footer/Footer";
+import { color } from "@mui/system";
 
 const Form = ({ setopenModal, setauth }) => {
   const navigate = useNavigate();
@@ -79,9 +80,12 @@ function LandingPage({ setauth }) {
           <img src={XRCLogo} />
         </div>
         <div className="landing_center">
+          <text className="landing_text">WELCOME TO</text>
+
+          <text className="landing_text1">METAVERSE EXPERIENCE</text>
+
           <button
             className="BTN custom_BTN"
-            style={{ marginTop: "5%" }}
             onClick={() => {
               setopenModal(true);
             }}

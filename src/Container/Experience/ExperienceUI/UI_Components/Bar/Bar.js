@@ -123,7 +123,6 @@ function Bar({
             button
             onClick={() => {
               loadZone2();
-              store.dispatch(UPDATE_ZONE("Atrium"));
             }}
           >
             Atrium
@@ -134,7 +133,6 @@ function Bar({
             button
             onClick={() => {
               loadZone1();
-              store.dispatch(UPDATE_ZONE("Lounge"));
             }}
           >
             Lounge

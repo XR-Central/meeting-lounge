@@ -37,7 +37,7 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
       joinRoom(
         scene,
         avatarConfig,
-        "Room",
+        "meetingRoom",
         store.getState().UserReducer.userData.Name
       );
 
@@ -65,7 +65,7 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
       colliderMesh.addChild(localPlayer);
 
       colliderMesh.rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
-      colliderMesh.position = new BABYLON.Vector3(2, 1.3, -8.5);
+      colliderMesh.position = new BABYLON.Vector3(-7.494, 1.3, -0.046);
 
       colliderMesh.metadata = { videoAdded: false };
 
@@ -81,6 +81,8 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
       camera.beta = 1.385;
       camera.lowerBetaLimit = 0;
       camera.upperBetaLimit = 1.5;
+
+      console.log(localPlayer.animations);
     }
   );
 };

@@ -112,7 +112,6 @@ class AvatarCustomiser extends Component<Props, {}> {
       this.scene,
       (mesh, particleSystems, skeleton, animationGroups) => {
         this.genders[1].root = mesh[0];
-        mesh[0].setEnabled(false);
 
         mesh[0].position = new BABYLON.Vector3(-5, -1.5, 0);
         mesh[0].rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
@@ -131,6 +130,8 @@ class AvatarCustomiser extends Component<Props, {}> {
         const shadowMat = new BABYLON.StandardMaterial("shadowMat", this.scene);
         shadow.material = shadowMat;
         this.resetCharacter();
+
+        mesh[0].setEnabled(false);
       }
     );
   };
