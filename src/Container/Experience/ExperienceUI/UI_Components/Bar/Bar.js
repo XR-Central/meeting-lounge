@@ -229,7 +229,7 @@ function Bar({
           </button>
         </Tooltip>
 
-        <Tooltip
+        {/* <Tooltip
           placement="top"
           title={
             <text style={{ fontSize: "0.8rem" }}>Click to Play Emotes</text>
@@ -248,7 +248,7 @@ function Bar({
           >
             {<AddReactionIcon />}
           </button>
-        </Tooltip>
+        </Tooltip> */}
       </div>
     </div>
   );

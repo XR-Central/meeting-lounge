@@ -28,9 +28,9 @@ let runningBackwardsAnim;
 export const spawnRemotePlayer = async (userId, name, scene, avatarConfig) => {
   let gender = null;
   if (avatarConfig.Gender === 0) {
-    gender = "Male_Final.glb";
+    gender = "MALE_AVATAR.glb";
   } else {
-    gender = "Female_Final.glb";
+    gender = "FEMALE_AVATAR.glb";
   }
 
   await BABYLON.SceneLoader.ImportMeshAsync("", "/", gender, scene, null).then(
@@ -48,19 +48,15 @@ export const spawnRemotePlayer = async (userId, name, scene, avatarConfig) => {
       //animations
       remotePlayer.animations.push(...loadedMesh.animationGroups);
       const idleAnim = remotePlayer.animations.find(
-        (anim) => anim.name === "Idle"
+        (anim) => anim.name === "BREATHING_IDLE_ANIM"
       );
       idleAnim.play(true);
-      remotePlayer.scaling = new BABYLON.Vector3(0.17, 0.17, -0.17);
+      remotePlayer.scaling = new BABYLON.Vector3(2.5, 2.5, -2.5);
 
       remotePlayer.metadata = { videoAdded: false };
 
       runningAnim = remotePlayer.animations.find(
-        (anim) => anim.name === "Running"
-      );
-
-      runningBackwardsAnim = remotePlayer.animations.find(
-        (anim) => anim.name === "Running Backwards"
+        (anim) => anim.name === "WALK_ANIM"
       );
 
       //nameplate
@@ -203,10 +199,10 @@ export const joinRoom = (scene, avatarConfig, room, name) => {
   socket.on("rem-pos", ({ sId, pos, rot }) => {
     const mesh = scene.getMeshByName(sId);
     if (mesh) {
-      mesh.position = new BABYLON.Vector3(pos.x, pos.y - 1.2, pos.z);
+      mesh.position = new BABYLON.Vector3(pos.x, pos.y - 2.3, pos.z);
       mesh.rotation = new BABYLON.Vector3(
         mesh.rotation.x,
-        rot,
+        rot + Math.PI,
         mesh.rotation.z
       );
 
@@ -221,7 +217,7 @@ export const joinRoom = (scene, avatarConfig, room, name) => {
   });
 };
 
-const generateRandomPosition = (min, max) => {
+export const generateRandomPosition = (min, max) => {
   return Math.random() * (max - min) + min;
 };
 
@@ -263,6 +259,8 @@ export const addAgoraVideo = (UID, ms) => {
         BABYLON.VideoTexture.TRILINEAR_SAMPLINGMODE,
         { loop: true, autoPlay: true, autoUpdateTexture: true }
       );
+      videoTexture.uScale = 0.8;
+      videoTexture.uOffset = 0.05;
       videoPlane.material.emissiveTexture = videoTexture;
     } else {
       videoPlane.material.emissiveTexture.video.srcObject =

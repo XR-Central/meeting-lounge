@@ -32,6 +32,21 @@ export let resetTexture = null;
 export let resetMeshEvents = null;
 export let screenShared = false;
 
+let materials = [
+  { materialName: "Sofa_B", ambientTex: "/Sofa_B_AO.jpg" },
+  { materialName: "Wooden_Plank", ambientTex: "/Wooden_Plank_AO.jpg" },
+];
+
+let unlitMaterials = [
+  "Curtain_Unlit",
+  "Fabrics_Unlit",
+  "Plants_Unlit",
+  "Shell_Unlit",
+  "XRC_Logo_Unlit",
+];
+
+let meshes = [{ meshName: "MainScreen" }];
+
 type Props = {
   setopenModal: any,
   setModalContent: any,
@@ -71,7 +86,6 @@ class Viewer extends Component<Props, {}> {
     this.setupCamera();
     this.setupLights();
 
-    pointerEvents(this.scene, this.camera);
     keyboardEvents(this.scene);
 
     spawnLocalPlayer(socket.id, this.camera, this.scene).then(() => {
@@ -87,11 +101,11 @@ class Viewer extends Component<Props, {}> {
       if (scene) {
         scene.render();
         inputController(this.camera, scene);
-        if (localPlayer) {
-          if (localPlayer.parent.position.y != this.height) {
-            localPlayer.parent.position.y = this.height;
-          }
-        }
+        // if (localPlayer) {
+        //   if (localPlayer.parent.position.y != this.height) {
+        //     localPlayer.parent.position.y = this.height;
+        //   }
+        // }
       }
     });
   };
@@ -237,13 +251,12 @@ class Viewer extends Component<Props, {}> {
         rootMesh.scaling = new BABYLON.Vector3(1.6, 1.6, -1.6);
 
         enableNavigation(rootMesh);
-        this.height = 1.3;
+        this.height = 2.5;
         this.camera.alpha = 3.13;
         this.camera.beta = 1.5;
-        localPlayer.parent.position = new BABYLON.Vector3(-7.494, 1.3, -0.046);
-        localPlayer.parent.rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
+        localPlayer.parent.position = new BABYLON.Vector3(-7.494, 2.5, -0.046);
+        localPlayer.parent.rotation = new BABYLON.Vector3(0, Math.PI / 2, 0);
 
-        let meshes = [{ meshName: "MainScreen" }];
         meshes.forEach((mesh) => {
           const mat = new BABYLON.StandardMaterial(`${mesh.meshName}_mat`);
           let tv = this.scene.getMeshByName(mesh.meshName);
@@ -257,19 +270,6 @@ class Viewer extends Component<Props, {}> {
           tv.material = mat;
           tv["thumbnail"] = texture;
         });
-
-        let materials = [
-          { materialName: "Sofa_B", ambientTex: "/Sofa_B_AO.jpg" },
-          { materialName: "Wooden_Plank", ambientTex: "/Wooden_Plank_AO.jpg" },
-        ];
-
-        let unlitMaterials = [
-          "Curtain_Unlit",
-          "Fabrics_Unlit",
-          "Plants_Unlit",
-          "Shell_Unlit",
-          "XRC_Logo_Unlit",
-        ];
 
         materials.forEach((element) => {
           let material = this.scene.getMaterialByName(element.materialName);
@@ -289,6 +289,8 @@ class Viewer extends Component<Props, {}> {
 
         this.bindMeshInteraction(meshes);
         this.props.setisExpLoading(false);
+
+        this.scene.debugLayer.show();
       },
       (e) => {
         this.props.setpercent(Math.floor((e.loaded / 2557528) * 100));
@@ -327,9 +329,9 @@ class Viewer extends Component<Props, {}> {
 
         let rootMesh = loadedMeshes[0];
         rootMesh.position = new BABYLON.Vector3(0, 200, 0);
-        localPlayer.parent.position = new BABYLON.Vector3(-0.246, 201.3, 3.019);
-        localPlayer.parent.rotation = new BABYLON.Vector3.Zero();
-        this.height = 201.3;
+        localPlayer.parent.position = new BABYLON.Vector3(-0.246, 202.5, 3.019);
+        localPlayer.parent.rotation = new BABYLON.Vector3(0, Math.PI, 0);
+        this.height = 202.5;
         this.camera.alpha = 1.57;
         this.camera.beta = 1.3;
         currentLoadedModel = rootMesh;

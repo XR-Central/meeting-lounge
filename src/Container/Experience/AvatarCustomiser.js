@@ -80,20 +80,20 @@ class AvatarCustomiser extends Component<Props, {}> {
     SceneLoader.ImportMesh(
       "",
       "/",
-      "Male_Final.glb",
+      "MALE_AVATAR.glb",
       this.scene,
       (mesh, particleSystems, skeleton, animationGroups) => {
         this.genders[0].root = mesh[0];
-        mesh[0].position = new BABYLON.Vector3(-5, -1.5, 0);
+        mesh[0].position = new BABYLON.Vector3(-5, -1.7, 0);
         mesh[0].rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
-        mesh[0].scaling = new BABYLON.Vector3(0.15, 0.15, -0.2);
+        mesh[0].scaling = new BABYLON.Vector3(2, 2, -2);
         mesh[0].animations.push(...animationGroups);
 
         this.playIdleAnim(animationGroups);
 
         const shadow = BABYLON.MeshBuilder.CreateDisc(
           "shadow",
-          { radius: 7 },
+          { radius: 0.5 },
           this.scene
         );
         shadow.parent = mesh[0];
@@ -101,43 +101,42 @@ class AvatarCustomiser extends Component<Props, {}> {
         const shadowMat = new BABYLON.StandardMaterial("shadowMat", this.scene);
         shadow.material = shadowMat;
         this.Holder = mesh[0];
-        this.resetCharacter();
+        // this.resetCharacter();
       }
     );
 
     SceneLoader.ImportMesh(
       "",
       "/",
-      "Female_Final.glb",
+      "FEMALE_AVATAR.glb",
       this.scene,
       (mesh, particleSystems, skeleton, animationGroups) => {
         this.genders[1].root = mesh[0];
+        mesh[0].setEnabled(false);
 
-        mesh[0].position = new BABYLON.Vector3(-5, -1.5, 0);
+        mesh[0].position = new BABYLON.Vector3(-5, -1.7, 0);
         mesh[0].rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
-        mesh[0].scaling = new BABYLON.Vector3(0.15, 0.15, -0.2);
+        mesh[0].scaling = new BABYLON.Vector3(2, 2, -2);
         mesh[0].animations.push(...animationGroups);
 
         this.playIdleAnim(animationGroups);
 
         const shadow = BABYLON.MeshBuilder.CreateDisc(
           "shadow",
-          { radius: 7 },
+          { radius: 0.5 },
           this.scene
         );
         shadow.parent = mesh[0];
         shadow.rotation = new BABYLON.Vector3(Math.PI / 2, Math.PI, 0);
         const shadowMat = new BABYLON.StandardMaterial("shadowMat", this.scene);
         shadow.material = shadowMat;
-        this.resetCharacter();
-
-        mesh[0].setEnabled(false);
+        // this.resetCharacter();
       }
     );
   };
 
   playIdleAnim = (animGroups) => {
-    const idle = animGroups.find((anim) => anim.name === "Idle");
+    const idle = animGroups.find((anim) => anim.name === "BREATHING_IDLE_ANIM");
     idle.play(true);
   };
 

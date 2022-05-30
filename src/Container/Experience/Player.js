@@ -1,9 +1,9 @@
 import * as BABYLON from "babylonjs";
-import { stopNavigation } from "./Navigation";
+import { pointerEvents, stopNavigation } from "./Navigation";
 
 import * as GUI from "babylonjs-gui";
 import { store } from "../../Redux/redux";
-import { joinRoom } from "./Multiplayer/Network";
+import { generateRandomPosition, joinRoom } from "./Multiplayer/Network";
 
 var inputMap = {};
 
@@ -19,9 +19,9 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
 
   let gender = null;
   if (avatarConfig.Gender === 0) {
-    gender = "Male_Final.glb";
+    gender = "MALE_AVATAR.glb";
   } else {
-    gender = "Female_Final.glb";
+    gender = "FEMALE_AVATAR.glb";
   }
 
   await BABYLON.SceneLoader.ImportMeshAsync("", "/", gender, scene, null).then(
@@ -30,7 +30,7 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
       importedanimationGroups = loadedMesh.animationGroups;
       localPlayer.animations.push(...importedanimationGroups);
       const idleAnim = localPlayer.animations.find(
-        (anim) => anim.name === "Idle"
+        (anim) => anim.name === "BREATHING_IDLE_ANIM"
       );
       idleAnim.play(true);
 
@@ -41,35 +41,41 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
         store.getState().UserReducer.userData.Name
       );
 
-      setCharacter(localPlayer, avatarConfig);
+      // setCharacter(localPlayer, avatarConfig);
 
-      localPlayer.scaling = new BABYLON.Vector3(0.17, 0.17, -0.17);
+      // localPlayer.scaling = new BABYLON.Vector3(0.17, 0.17, -0.17);
       localPlayer.name = "me";
 
       runningAnim = localPlayer.animations.find(
-        (anim) => anim.name === "Running"
-      );
-
-      runningBackwardsAnim = localPlayer.animations.find(
-        (anim) => anim.name === "Running Backwards"
+        (anim) => anim.name === "WALK_ANIM"
       );
 
       addNamePlate("Me", localPlayer, scene, true);
 
       localPlayer.rotation = new BABYLON.Vector3.Zero();
 
-      const colliderMesh = BABYLON.MeshBuilder.CreateCapsule(userid, {}, scene);
+      const colliderMesh = BABYLON.MeshBuilder.CreateCapsule(
+        userid,
+        { height: 1.8 },
+        scene
+      );
       colliderMesh.checkCollisions = true;
       colliderMesh.isVisible = false;
-      colliderMesh.scaling = new BABYLON.Vector3(2, 2.5, 2);
       colliderMesh.addChild(localPlayer);
+      colliderMesh.position = new BABYLON.Vector3(
+        -1.119 + generateRandomPosition(-5, 5),
+        2.5,
+        -6.177 + generateRandomPosition(-5, 5)
+      );
 
-      colliderMesh.rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
-      colliderMesh.position = new BABYLON.Vector3(-7.494, 1.3, -0.046);
+      colliderMesh.scaling = new BABYLON.Vector3(2.5, 2.5, 2.5);
+
+      colliderMesh.rotation = new BABYLON.Vector3(0, 0, 0);
 
       colliderMesh.metadata = { videoAdded: false };
 
-      localPlayer.position = new BABYLON.Vector3(0, -0.48, 0);
+      localPlayer.position = new BABYLON.Vector3(0, -0.9, 0);
+      localPlayer.rotation.y = 0;
 
       camera.lockedTarget = colliderMesh;
       camera.radius = 9;
@@ -82,7 +88,7 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
       camera.lowerBetaLimit = 0;
       camera.upperBetaLimit = 1.5;
 
-      console.log(localPlayer.animations);
+      pointerEvents(scene, camera);
     }
   );
 };
@@ -105,7 +111,7 @@ export const addNamePlate = (name, parent, scene, isLocalUser) => {
   //Adding VideoCircle
   const videoDisc = BABYLON.MeshBuilder.CreateDisc(
     "videoPlane",
-    { radius: 50 },
+    { radius: 1 },
     scene
   );
 
@@ -122,15 +128,15 @@ export const addNamePlate = (name, parent, scene, isLocalUser) => {
     }
   });
 
-  videoDisc.position = new BABYLON.Vector3(0, -720, 0);
+  videoDisc.position = new BABYLON.Vector3(0, -0.55, 0);
   videoDisc.rotation = BABYLON.Vector3.Zero();
-  videoDisc.scaling = new BABYLON.Vector3(8, -8, 8);
+  videoDisc.scaling = new BABYLON.Vector3(0.3, -0.3, 0.3);
   videoDisc.billboardMode = BABYLON.Mesh.BILLBOARDMODE_ALL;
   videoDisc.setEnabled(false);
 
-  namePlate.position = new BABYLON.Vector3(0, -150, 0);
+  namePlate.position = new BABYLON.Vector3(0, -0.1, 0);
   namePlate.rotation = new BABYLON.Vector3(0, Math.PI, Math.PI);
-  namePlate.scaling = new BABYLON.Vector3(800, 300, 400);
+  namePlate.scaling = new BABYLON.Vector3(0.6, 0.25, 0.2);
 
   //Create dynamic texture
   var advanceTexture = new GUI.AdvancedDynamicTexture.CreateForMesh(
@@ -204,9 +210,6 @@ export const keyboardEvents = (scene) => {
         if (evt.sourceEvent.key === "w" || evt.sourceEvent.key == "W") {
           runningAnim.stop();
         }
-        if (evt.sourceEvent.key == "s" || evt.sourceEvent.key == "S") {
-          runningBackwardsAnim.stop();
-        }
       }
     )
   );
@@ -254,9 +257,17 @@ export const setCharacter = (rootMesh, avatarConfig) => {
   });
 };
 
+const speed = 0.01;
+
 export const inputController = (camera, scene) => {
   var cameraForwardRayPosition = camera.getForwardRay().direction;
   var cameraForwardRayPositionWithoutY = new BABYLON.Vector3(
+    cameraForwardRayPosition.x,
+    0,
+    cameraForwardRayPosition.z
+  );
+
+  var temp = new BABYLON.Vector3(
     -cameraForwardRayPosition.x,
     0,
     -cameraForwardRayPosition.z
@@ -271,19 +282,25 @@ export const inputController = (camera, scene) => {
     );
     localPlayer.parent.moveWithCollisions(
       new BABYLON.Vector3(
-        cameraForwardRayPosition.x * 0.02 * scene.getEngine().getDeltaTime(),
+        cameraForwardRayPosition.x * speed * scene.getEngine().getDeltaTime(),
         0,
-        cameraForwardRayPosition.z * 0.02 * scene.getEngine().getDeltaTime()
+        cameraForwardRayPosition.z * speed * scene.getEngine().getDeltaTime()
       )
     );
 
-    runningAnim.play(false);
+    runningAnim.start(false, 1);
   }
   if (inputMap["s"] || inputMap["S"]) {
+    stopNavigation();
+    localPlayer.parent.lookAt(localPlayer.parent.position.add(temp), 0, 0, 0);
     localPlayer.parent.moveWithCollisions(
-      localPlayer.forward.scaleInPlace(-0.15)
+      new BABYLON.Vector3(
+        cameraForwardRayPosition.x * -speed * scene.getEngine().getDeltaTime(),
+        0,
+        cameraForwardRayPosition.z * -speed * scene.getEngine().getDeltaTime()
+      )
     );
 
-    runningBackwardsAnim.play(false);
+    runningAnim.start(false, 1);
   }
 };

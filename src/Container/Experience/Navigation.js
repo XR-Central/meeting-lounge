@@ -38,16 +38,24 @@ const loadReticle = (scene, camera) => {
 };
 
 let targetLocation = null;
+let distance = 0;
 
 export const stopNavigation = () => {
-  targetLocation = null;
+  distance = 0;
 };
 
 export const pointerEvents = (scene, camera) => {
+  let runningAnim = importedanimationGroups.find(
+    (anim) => anim.name === "WALK_ANIM"
+  );
   scene.registerBeforeRender(function () {
-    if (targetLocation) {
-      if (facePoint(localPlayer.parent, targetLocation) == false) {
-        moveToTarget(localPlayer.parent, targetLocation);
+    if (distance > 0) {
+      const speed = 0.05;
+      distance -= speed;
+      localPlayer.parent.movePOV(0, 0, -speed);
+      runningAnim.play(false);
+      if (distance <= 0) {
+        runningAnim.stop();
       }
     }
   });
@@ -85,6 +93,14 @@ export const pointerEvents = (scene, camera) => {
               );
 
               localPlayer.animations[localPlayer["currentAnim"]]?.stop();
+
+              //move
+              localPlayer.parent.lookAt(targetLocation);
+              distance = BABYLON.Vector3.Distance(
+                localPlayer.parent.position,
+                targetLocation
+              );
+              distance = Math.abs(distance);
 
               break;
             }
