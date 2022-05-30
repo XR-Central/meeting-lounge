@@ -14,7 +14,11 @@ import {
   localPlayer,
   spawnLocalPlayer,
 } from "./Player";
-import { onAnimPlayed, socket } from "./Multiplayer/Network";
+import {
+  generateRandomPosition,
+  onAnimPlayed,
+  socket,
+} from "./Multiplayer/Network";
 import {
   joinCall,
   startScreenShare,
@@ -254,7 +258,11 @@ class Viewer extends Component<Props, {}> {
         this.height = 2.5;
         this.camera.alpha = 3.13;
         this.camera.beta = 1.5;
-        localPlayer.parent.position = new BABYLON.Vector3(-7.494, 2.5, -0.046);
+        localPlayer.parent.position = new BABYLON.Vector3(
+          -7.494 + generateRandomPosition(-4, 4),
+          2.5,
+          -0.046 + generateRandomPosition(-4, 4)
+        );
         localPlayer.parent.rotation = new BABYLON.Vector3(0, Math.PI / 2, 0);
 
         meshes.forEach((mesh) => {
@@ -290,7 +298,7 @@ class Viewer extends Component<Props, {}> {
         this.bindMeshInteraction(meshes);
         this.props.setisExpLoading(false);
 
-        this.scene.debugLayer.show();
+        // this.scene.debugLayer.show();
       },
       (e) => {
         this.props.setpercent(Math.floor((e.loaded / 2557528) * 100));
@@ -329,7 +337,11 @@ class Viewer extends Component<Props, {}> {
 
         let rootMesh = loadedMeshes[0];
         rootMesh.position = new BABYLON.Vector3(0, 200, 0);
-        localPlayer.parent.position = new BABYLON.Vector3(-0.246, 202.5, 3.019);
+        localPlayer.parent.position = new BABYLON.Vector3(
+          -0.246 + generateRandomPosition(-4, 4),
+          202.5,
+          3.019 + generateRandomPosition(-4, 4)
+        );
         localPlayer.parent.rotation = new BABYLON.Vector3(0, Math.PI, 0);
         this.height = 202.5;
         this.camera.alpha = 1.57;
