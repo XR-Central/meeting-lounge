@@ -105,11 +105,11 @@ class Viewer extends Component<Props, {}> {
       if (scene) {
         scene.render();
         inputController(this.camera, scene);
-        // if (localPlayer) {
-        //   if (localPlayer.parent.position.y != this.height) {
-        //     localPlayer.parent.position.y = this.height;
-        //   }
-        // }
+        if (localPlayer) {
+          if (localPlayer.parent.position.y != this.height) {
+            localPlayer.parent.position.y = this.height;
+          }
+        }
       }
     });
   };
@@ -127,8 +127,6 @@ class Viewer extends Component<Props, {}> {
     this.camera.checkCollisions = true;
     this.camera.fov = 1;
     this.camera.minZ = 0;
-    this.camera.upperRadiusLimit = 7.5;
-    this.camera.lowerRadiusLimit = 7.5;
     this.camera.keysUp.pop(38);
     this.camera.keysDown.pop(40);
     this.camera.keysLeft.pop(37);
@@ -261,7 +259,7 @@ class Viewer extends Component<Props, {}> {
         localPlayer.parent.position = new BABYLON.Vector3(
           -7.494 + generateRandomPosition(-4, 4),
           2.5,
-          -0.046 + generateRandomPosition(-4, 4)
+          -0.046 + generateRandomPosition(0, 4)
         );
         localPlayer.parent.rotation = new BABYLON.Vector3(0, Math.PI / 2, 0);
 
