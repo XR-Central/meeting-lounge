@@ -11,28 +11,70 @@ export let importedanimationGroups = [];
 
 export let localPlayer;
 
+let skeleton1 = null;
+
+let skeletonAnims = [];
+
+let temp = [];
+
 let runningAnim;
 let runningBackwardsAnim;
+let playerSkeleton = null;
 
 export const spawnLocalPlayer = async (userid, camera, scene) => {
   const avatarConfig = store.getState().AvatarReducer;
 
   let gender = null;
   if (avatarConfig.Gender === 0) {
-    gender = "MALE_AVATAR.glb";
+    gender = "male2.glb";
   } else {
     gender = "FEMALE_AVATAR.glb";
   }
 
+  // BABYLON.SceneLoader.ImportMesh(
+  //   "",
+  //   "Skeleton_1.glb",
+  //   "",
+  //   scene,
+  //   (mesh, ps, skeleton, ags) => {
+  //     skeleton1 = mesh[0].skeleton;
+  //     ags.forEach((anims) => {
+  //       skeletonAnims.push(anims);
+  //     });
+  //   }
+  // );
+
   await BABYLON.SceneLoader.ImportMeshAsync("", "/", gender, scene, null).then(
-    (loadedMesh) => {
+    (loadedMesh, skeleton) => {
+      playerSkeleton = loadedMesh.skeletons[0];
+
       localPlayer = loadedMesh.meshes[0];
-      importedanimationGroups = loadedMesh.animationGroups;
-      localPlayer.animations.push(...importedanimationGroups);
-      const idleAnim = localPlayer.animations.find(
-        (anim) => anim.name === "BREATHING_IDLE_ANIM"
+
+      BABYLON.SceneLoader.ImportAnimations(
+        "Skeleton_1.glb",
+        "",
+        scene,
+        false,
+        BABYLON.SceneLoaderAnimationGroupLoadingMode.Stop,
+        null,
+        (scene) => {
+          scene.stopAllAnimations();
+          skeletonAnims.push(...scene.animationGroups);
+          localPlayer.animations.push(...skeletonAnims);
+          console.log(localPlayer.animations);
+          const idleAnim = localPlayer.animations.find(
+            (anim) => anim.name === "BREATHING_IDLE_ANIM"
+          );
+          idleAnim.play(true);
+
+          runningAnim = localPlayer.animations.find(
+            (anim) => anim.name === "WALKING_ANIM"
+          );
+        }
       );
-      idleAnim.play(true);
+
+      // importedanimationGroups = loadedMesh.animationGroups;
+      // localPlayer.animations.push(...temp);
 
       joinRoom(
         scene,
@@ -45,10 +87,6 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
 
       // localPlayer.scaling = new BABYLON.Vector3(0.17, 0.17, -0.17);
       localPlayer.name = "me";
-
-      runningAnim = localPlayer.animations.find(
-        (anim) => anim.name === "WALK_ANIM"
-      );
 
       addNamePlate("Me", localPlayer, scene, true);
 
@@ -89,8 +127,41 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
       camera.upperBetaLimit = 1.5;
 
       pointerEvents(scene, camera);
+
+      BABYLON.SceneLoader.ImportMesh(
+        "",
+        "/female_KURTI.glb",
+        "",
+        scene,
+        (mesh, particleSystems, skeleton, animationGroups) => {
+          const temp = mesh[0];
+          console.log(animationGroups);
+
+          let arr = temp.getChildMeshes();
+          arr.forEach((mesh) => {
+            if (mesh.name === "FEMALE_LEGGINGS") {
+              let jeans = mesh;
+              jeans.skeleton.dispose();
+              jeans.skeleton = playerSkeleton;
+              jeans.parent = localPlayer;
+            }
+          });
+        }
+      );
     }
   );
+};
+
+const retargetAnims = (ag, targetSkeleton) => {
+  ag.targetedAnimations.forEach((targetedAnimation) => {
+    const newTargetBone = targetSkeleton?.bones.filter((bone) => {
+      return bone.name === targetedAnimation.target.name;
+    })[0];
+
+    targetedAnimation.target = newTargetBone
+      ? newTargetBone.getTransformNode()
+      : null;
+  });
 };
 
 export const addNamePlate = (name, parent, scene, isLocalUser) => {
