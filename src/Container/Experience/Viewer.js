@@ -296,7 +296,7 @@ class Viewer extends Component<Props, {}> {
         this.bindMeshInteraction(meshes);
         this.props.setisExpLoading(false);
 
-        // this.scene.debugLayer.show();
+        this.scene.debugLayer.show();
       },
       (e) => {
         this.props.setpercent(Math.floor((e.loaded / 2557528) * 100));

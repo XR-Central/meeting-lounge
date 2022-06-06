@@ -28,7 +28,7 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
   if (avatarConfig.Gender === 0) {
     gender = "male2.glb";
   } else {
-    gender = "FEMALE_AVATAR.glb";
+    gender = "FEMALE_AVATAR (1).glb";
   }
 
   // BABYLON.SceneLoader.ImportMesh(
@@ -60,8 +60,7 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
         (scene) => {
           scene.stopAllAnimations();
           skeletonAnims.push(...scene.animationGroups);
-          localPlayer.animations.push(...skeletonAnims);
-          console.log(localPlayer.animations);
+          localPlayer.animations = skeletonAnims;
           const idleAnim = localPlayer.animations.find(
             (anim) => anim.name === "BREATHING_IDLE_ANIM"
           );
@@ -70,16 +69,18 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
           runningAnim = localPlayer.animations.find(
             (anim) => anim.name === "WALKING_ANIM"
           );
+          // runningAnim.play(true);
         }
       );
 
       // importedanimationGroups = loadedMesh.animationGroups;
-      // localPlayer.animations.push(...temp);
+      // localPlayer.animations = importedanimationGroups;
+      // console.log(localPlayer.animations);
 
       joinRoom(
         scene,
         avatarConfig,
-        "meetingRoom",
+        "mr",
         store.getState().UserReducer.userData.Name
       );
 
@@ -128,26 +129,26 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
 
       pointerEvents(scene, camera);
 
-      BABYLON.SceneLoader.ImportMesh(
-        "",
-        "/female_KURTI.glb",
-        "",
-        scene,
-        (mesh, particleSystems, skeleton, animationGroups) => {
-          const temp = mesh[0];
-          console.log(animationGroups);
+      // BABYLON.SceneLoader.ImportMesh(
+      //   "",
+      //   "/FEMALE_LEHENGA.glb",
+      //   "",
+      //   scene,
+      //   (mesh, particleSystems, skeleton, animationGroups) => {
+      //     const temp = mesh[0];
+      //     console.log(animationGroups);
 
-          let arr = temp.getChildMeshes();
-          arr.forEach((mesh) => {
-            if (mesh.name === "FEMALE_LEGGINGS") {
-              let jeans = mesh;
-              jeans.skeleton.dispose();
-              jeans.skeleton = playerSkeleton;
-              jeans.parent = localPlayer;
-            }
-          });
-        }
-      );
+      //     let arr = temp.getChildMeshes();
+      //     arr.forEach((mesh) => {
+      //       if (mesh.name === "FEMALE_LEHENGA") {
+      //         let jeans = mesh;
+      //         jeans.skeleton.dispose();
+      //         jeans.skeleton = playerSkeleton;
+      //         jeans.parent = localPlayer;
+      //       }
+      //     });
+      //   }
+      // );
     }
   );
 };
