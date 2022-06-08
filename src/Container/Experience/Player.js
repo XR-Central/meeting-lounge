@@ -68,16 +68,14 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
             (anim) => anim.name === "BREATHING_IDLE_ANIM"
           );
           idleAnim.play(true);
+          runningAnim = localPlayer.animations.find(
+            (anim) => anim.name === "WALKING_ANIM"
+          );
 
           animSkeleton.dispose();
           meshes.animationGroups.forEach((ag) => {
             ag.dispose();
           });
-
-          // runningAnim = localPlayer.animations.find(
-          //   (anim) => anim.name === "WALKING_ANIM"
-          // );
-          // runningAnim.play(true);
         }
       );
 
@@ -157,7 +155,7 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
   );
 };
 
-const retargetAnims = (animGroups, targetSkeleton) => {
+export const retargetAnims = (animGroups, targetSkeleton) => {
   const newAnimations = [];
   animGroups.forEach((animGroup) => {
     const newAnim = animGroup.clone(animGroup.name, (target) => {

@@ -5,6 +5,7 @@ import { store } from "../../../Redux/redux";
 import {
   addNamePlate,
   localPlayer,
+  retargetAnims,
   setCharacter,
   spawnLocalPlayer,
 } from "../Player";
@@ -22,20 +23,19 @@ export const socket = io(EndPoint, {
 
 export let AllUsers = [];
 let currentScene = null;
-let runningAnim;
-let runningBackwardsAnim;
 
 export const spawnRemotePlayer = async (userId, name, scene, avatarConfig) => {
   let gender = null;
   if (avatarConfig.Gender === 0) {
-    gender = "MALE_AVATAR.glb";
+    gender = "male_armature_new.glb";
   } else {
-    gender = "FEMALE_AVATAR.glb";
+    gender = "female_armature_new.glb";
   }
 
   await BABYLON.SceneLoader.ImportMeshAsync("", "/", gender, scene, null).then(
     (loadedMesh) => {
       const remotePlayer = loadedMesh.meshes[0];
+      const remoteSkeleton = loadedMesh.skeletons[0];
       remotePlayer.position = new BABYLON.Vector3(
         -0.1 + generateRandomPosition(-4, 4),
         0,
@@ -46,7 +46,9 @@ export const spawnRemotePlayer = async (userId, name, scene, avatarConfig) => {
       remotePlayer.rotation = new BABYLON.Vector3(0, Math.PI, 0);
 
       //animations
-      remotePlayer.animations.push(...loadedMesh.animationGroups);
+      const animations = retargetAnims(localPlayer.animations, remoteSkeleton);
+
+      remotePlayer.animations = animations;
       const idleAnim = remotePlayer.animations.find(
         (anim) => anim.name === "BREATHING_IDLE_ANIM"
       );
@@ -54,10 +56,6 @@ export const spawnRemotePlayer = async (userId, name, scene, avatarConfig) => {
       remotePlayer.scaling = new BABYLON.Vector3(2.5, 2.5, -2.5);
 
       remotePlayer.metadata = { videoAdded: false };
-
-      runningAnim = remotePlayer.animations.find(
-        (anim) => anim.name === "WALK_ANIM"
-      );
 
       //nameplate
       addNamePlate(name, remotePlayer, scene, false);

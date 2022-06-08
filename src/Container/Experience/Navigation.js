@@ -113,7 +113,7 @@ export const pointerEvents = (scene, camera) => {
 
 function moveToTarget(objectToMove, pointToMoveTo) {
   let runningAnim = importedanimationGroups.find(
-    (anim) => anim.name === "Running"
+    (anim) => anim.name === "WALKING_ANIM"
   );
   var moveVector = pointToMoveTo.subtract(objectToMove.position);
   if (moveVector.length() > 0.1) {
