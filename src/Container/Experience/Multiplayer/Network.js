@@ -56,6 +56,15 @@ export const spawnRemotePlayer = async (userId, name, scene, avatarConfig) => {
       remotePlayer.scaling = new BABYLON.Vector3(2.5, 2.5, -2.5);
 
       remotePlayer.metadata = { videoAdded: false };
+      remotePlayer["newPosition"] = remotePlayer.position;
+      scene.registerBeforeRender(() => {
+        if (remotePlayer.newPosition != remotePlayer.position)
+          remotePlayer.position = BABYLON.Vector3.Lerp(
+            remotePlayer.position,
+            remotePlayer.newPosition,
+            0.025 * scene.getEngine().getDeltaTime()
+          );
+      });
 
       //nameplate
       addNamePlate(name, remotePlayer, scene, false);
@@ -192,7 +201,8 @@ export const joinRoom = (scene, avatarConfig, room, name) => {
   socket.on("rem-pos", ({ sId, pos, rot }) => {
     const mesh = scene.getMeshByName(sId);
     if (mesh) {
-      mesh.position = new BABYLON.Vector3(pos.x, pos.y - 2.3, pos.z);
+      // mesh.position = new BABYLON.Vector3(pos.x, pos.y - 2.3, pos.z);
+      mesh.newPosition = new BABYLON.Vector3(pos.x, pos.y - 2.3, pos.z);
       mesh.rotation = new BABYLON.Vector3(
         mesh.rotation.x,
         rot + Math.PI,
