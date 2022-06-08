@@ -11,9 +11,7 @@ export let importedanimationGroups = [];
 
 export let localPlayer;
 
-let skeleton1 = null;
-
-let skeletonAnims = [];
+// export let skeletonAnims = [];
 
 let temp = [];
 
@@ -26,9 +24,9 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
 
   let gender = null;
   if (avatarConfig.Gender === 0) {
-    gender = "male2.glb";
+    gender = "male_armature_new.glb";
   } else {
-    gender = "FEMALE_AVATAR (1).glb";
+    gender = "female_armature_new.glb";
   }
 
   // BABYLON.SceneLoader.ImportMesh(
@@ -45,37 +43,43 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
   // );
 
   await BABYLON.SceneLoader.ImportMeshAsync("", "/", gender, scene, null).then(
-    (loadedMesh, skeleton) => {
+    (loadedMesh) => {
       playerSkeleton = loadedMesh.skeletons[0];
 
       localPlayer = loadedMesh.meshes[0];
 
-      BABYLON.SceneLoader.ImportAnimations(
-        "Skeleton_1.glb",
-        "",
-        scene,
-        false,
-        BABYLON.SceneLoaderAnimationGroupLoadingMode.Stop,
-        null,
-        (scene) => {
-          scene.stopAllAnimations();
-          skeletonAnims.push(...scene.animationGroups);
-          localPlayer.animations = skeletonAnims;
+      BABYLON.SceneLoader.ImportMeshAsync("", "Skeleton_2.glb", "", scene).then(
+        (meshes) => {
+          const animSkeleton = meshes.skeletons[0];
+
+          // skeletonAnims.push(...meshes.animationGroups);
+          // localPlayer.animations = skeletonAnims;
+
+          // const idleAnim = localPlayer.animations.find(
+          //   (anim) => anim.name === "BREATHING_IDLE_ANIM"
+          // );
+          const animations = retargetAnims(
+            meshes.animationGroups,
+            playerSkeleton
+          );
+          console.log(animations);
+          localPlayer.animations = animations;
           const idleAnim = localPlayer.animations.find(
             (anim) => anim.name === "BREATHING_IDLE_ANIM"
           );
           idleAnim.play(true);
 
-          runningAnim = localPlayer.animations.find(
-            (anim) => anim.name === "WALKING_ANIM"
-          );
+          animSkeleton.dispose();
+          meshes.animationGroups.forEach((ag) => {
+            ag.dispose();
+          });
+
+          // runningAnim = localPlayer.animations.find(
+          //   (anim) => anim.name === "WALKING_ANIM"
+          // );
           // runningAnim.play(true);
         }
       );
-
-      // importedanimationGroups = loadedMesh.animationGroups;
-      // localPlayer.animations = importedanimationGroups;
-      // console.log(localPlayer.animations);
 
       joinRoom(
         scene,
@@ -153,16 +157,16 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
   );
 };
 
-const retargetAnims = (ag, targetSkeleton) => {
-  ag.targetedAnimations.forEach((targetedAnimation) => {
-    const newTargetBone = targetSkeleton?.bones.filter((bone) => {
-      return bone.name === targetedAnimation.target.name;
-    })[0];
-
-    targetedAnimation.target = newTargetBone
-      ? newTargetBone.getTransformNode()
-      : null;
+const retargetAnims = (animGroups, targetSkeleton) => {
+  const newAnimations = [];
+  animGroups.forEach((animGroup) => {
+    const newAnim = animGroup.clone(animGroup.name, (target) => {
+      const idx = targetSkeleton.getBoneIndexByName(target.name);
+      return targetSkeleton.bones[idx];
+    });
+    newAnimations.push(newAnim);
   });
+  return newAnimations;
 };
 
 export const addNamePlate = (name, parent, scene, isLocalUser) => {
