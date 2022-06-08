@@ -62,7 +62,6 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
             meshes.animationGroups,
             playerSkeleton
           );
-          console.log(animations);
           localPlayer.animations = animations;
           const idleAnim = localPlayer.animations.find(
             (anim) => anim.name === "BREATHING_IDLE_ANIM"
@@ -71,6 +70,8 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
           runningAnim = localPlayer.animations.find(
             (anim) => anim.name === "WALKING_ANIM"
           );
+
+          pointerEvents(scene, camera, runningAnim);
 
           animSkeleton.dispose();
           meshes.animationGroups.forEach((ag) => {
@@ -128,8 +129,6 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
       camera.beta = 1.385;
       camera.lowerBetaLimit = 0;
       camera.upperBetaLimit = 1.5;
-
-      pointerEvents(scene, camera);
 
       // BABYLON.SceneLoader.ImportMesh(
       //   "",

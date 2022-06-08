@@ -44,18 +44,15 @@ export const stopNavigation = () => {
   distance = 0;
 };
 
-export const pointerEvents = (scene, camera) => {
-  let runningAnim = importedanimationGroups.find(
-    (anim) => anim.name === "WALK_ANIM"
-  );
+export const pointerEvents = (scene, camera, anim) => {
   scene.registerBeforeRender(function () {
     if (distance > 0) {
       const speed = 0.05;
       distance -= speed;
       localPlayer.parent.movePOV(0, 0, -speed);
-      runningAnim.play(false);
+      anim.play(false);
       if (distance <= 0) {
-        runningAnim.stop();
+        anim.stop();
       }
     }
   });
