@@ -46,7 +46,7 @@ export const spawnRemotePlayer = async (userId, name, scene, avatarConfig) => {
       remotePlayer.rotation = new BABYLON.Vector3(0, Math.PI, 0);
 
       //animations
-      const animations = retargetAnims(localPlayer.animations, remoteSkeleton);
+      const animations = retargetAnims(remotePlayer, localPlayer.animations);
 
       remotePlayer.animations = animations;
       const idleAnim = remotePlayer.animations.find(
