@@ -133,7 +133,8 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
         "/clothes/F_TB_Lehenga.glb",
         "",
         scene,
-        (mesh, particleSystems, skeleton, animationGroups) => {
+        (mesh, ps, skeleton) => {
+          skeleton[0].dispose();
           const temp = mesh[0];
           const nodes = temp.getChildren();
           nodes.forEach((child) => {
@@ -142,7 +143,6 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
                 temp.getChildMeshes().forEach((mesh) => {
                   if (mesh.name === transformNode.name) {
                     mesh.parent = child;
-                    mesh.skeleton.dispose();
                     mesh.skeleton = playerSkeleton;
                     child.parent = localPlayer;
                   }
