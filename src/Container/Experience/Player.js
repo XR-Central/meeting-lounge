@@ -133,7 +133,6 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
         "/clothes/F_TB_Lehenga.glb",
         "",
         scene,
-<<<<<<< HEAD
         (mesh, particleSystems, skeleton, animationGroups) => {
           const nodes = mesh[0].getDescendants(true);
           const dress = nodes[0];
@@ -143,23 +142,6 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
               child.skeleton = playerSkeleton;
               child.parent = dress;
               mesh?.skeleton?.dispose();
-=======
-        (mesh, ps, skeleton) => {
-          skeleton[0].dispose();
-          const temp = mesh[0];
-          const nodes = temp.getChildren();
-          nodes.forEach((child) => {
-            if (child.name != "main") {
-              child.getChildren().forEach((transformNode) => {
-                temp.getChildMeshes().forEach((mesh) => {
-                  if (mesh.name === transformNode.name) {
-                    mesh.parent = child;
-                    mesh.skeleton = playerSkeleton;
-                    child.parent = localPlayer;
-                  }
-                });
-              });
->>>>>>> 43af10bd364e28b376a52f0b16b1a111c8d45435
             }
           });
 
