@@ -128,26 +128,38 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
       camera.lowerBetaLimit = 0;
       camera.upperBetaLimit = 1.5;
 
-      // BABYLON.SceneLoader.ImportMesh(
-      //   "",
-      //   "/FEMALE_LEHENGA.glb",
-      //   "",
-      //   scene,
-      //   (mesh, particleSystems, skeleton, animationGroups) => {
-      //     const temp = mesh[0];
-      //     console.log(animationGroups);
-
-      //     let arr = temp.getChildMeshes();
-      //     arr.forEach((mesh) => {
-      //       if (mesh.name === "FEMALE_LEHENGA") {
-      //         let jeans = mesh;
-      //         jeans.skeleton.dispose();
-      //         jeans.skeleton = playerSkeleton;
-      //         jeans.parent = localPlayer;
-      //       }
-      //     });
-      //   }
-      // );
+      BABYLON.SceneLoader.ImportMesh(
+        "",
+        "/clothes/F_TB_Lehenga.glb",
+        "",
+        scene,
+        (mesh, particleSystems, skeleton, animationGroups) => {
+          const temp = mesh[0];
+          const nodes = temp.getChildren();
+          nodes.forEach((child) => {
+            if (child.name != "main") {
+              child.getChildren().forEach((transformNode) => {
+                temp.getChildMeshes().forEach((mesh) => {
+                  if (mesh.name === transformNode.name) {
+                    mesh.parent = child;
+                    mesh.skeleton.dispose();
+                    mesh.skeleton = playerSkeleton;
+                    child.parent = localPlayer;
+                  }
+                });
+              });
+            }
+          });
+          // temp.getChildren().forEach((child, i) => {
+          //   if (child.name != "main" && i != 0) {
+          //     temp.getChildren()[0].parent = child;
+          //   }
+          //   mesh.skeleton.dispose();
+          //   mesh.skeleton = playerSkeleton;
+          //   temp.getChildren()[0].parent = localPlayer;
+          // });
+        }
+      );
     }
   );
 };

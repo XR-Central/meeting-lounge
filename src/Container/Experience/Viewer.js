@@ -104,7 +104,7 @@ class Viewer extends Component<Props, {}> {
     engine.runRenderLoop(() => {
       if (scene) {
         scene.render();
-        // inputController(this.camera, scene);
+        inputController(this.camera, scene);
         // if (localPlayer != undefined) {
         //   if (localPlayer.parent.position.y != this.height) {
         //     localPlayer.parent.position.y = this.height;
