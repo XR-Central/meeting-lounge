@@ -134,30 +134,20 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
         "",
         scene,
         (mesh, particleSystems, skeleton, animationGroups) => {
-          const temp = mesh[0];
-          const nodes = temp.getChildren();
+          const nodes = mesh[0].getDescendants(true);
+          const dress = nodes[0];
+
           nodes.forEach((child) => {
-            if (child.name != "main") {
-              child.getChildren().forEach((transformNode) => {
-                temp.getChildMeshes().forEach((mesh) => {
-                  if (mesh.name === transformNode.name) {
-                    mesh.parent = child;
-                    mesh.skeleton.dispose();
-                    mesh.skeleton = playerSkeleton;
-                    child.parent = localPlayer;
-                  }
-                });
-              });
+            if (child.name != "main" && child.name != dress.name) {
+              child.skeleton = playerSkeleton;
+              child.parent = dress;
+              mesh?.skeleton?.dispose();
             }
           });
-          // temp.getChildren().forEach((child, i) => {
-          //   if (child.name != "main" && i != 0) {
-          //     temp.getChildren()[0].parent = child;
-          //   }
-          //   mesh.skeleton.dispose();
-          //   mesh.skeleton = playerSkeleton;
-          //   temp.getChildren()[0].parent = localPlayer;
-          // });
+
+          dress.parent = localPlayer;
+          dress.rotation = BABYLON.Vector3.Zero();
+          dress.scaling = BABYLON.Vector3.One();
         }
       );
     }

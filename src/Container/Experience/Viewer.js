@@ -296,7 +296,6 @@ class Viewer extends Component<Props, {}> {
         this.bindMeshInteraction(meshes);
         this.props.setisExpLoading(false);
 
-        console.log("hello", this.scene);
         this.scene.debugLayer.show();
       },
       (e) => {
