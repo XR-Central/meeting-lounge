@@ -130,7 +130,7 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
 
       BABYLON.SceneLoader.ImportMesh(
         "",
-        "/clothes/F_TB_Lehenga.glb",
+        "/hats/MF_Hat_beanie.glb",
         "",
         scene,
         (mesh, particleSystems, skeleton, animationGroups) => {

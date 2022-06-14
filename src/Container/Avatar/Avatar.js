@@ -120,14 +120,14 @@ export default function Avatar({ auth }) {
                 </div>
               )}
             </div>
-            {/* <Circle
+            <Circle
               className="color-picker"
               colors={["#8d5524", "	#c68642", "#e0ac69", "#f1c27d", "#ffdbac"]}
               onChange={(e) => {
                 indexes["skinColor"] = e.hex;
                 changeColor(e.hex);
               }}
-            /> */}
+            />
             <div className="property_Holder">
               <button
                 onClick={() => {
@@ -185,7 +185,7 @@ export default function Avatar({ auth }) {
                     selectedProperty == "Beard" ? selectMoustache : Moustache
                   }
                 />
-              </button>
+              </button> */}
               <button
                 onClick={() => {
                   setselectedProperty("Top");
@@ -201,7 +201,7 @@ export default function Avatar({ auth }) {
                 <img
                   src={selectedProperty == "Bottom" ? selectTrousers : Trousers}
                 />
-              </button> */}
+              </button>
             </div>
             <button
               className="black_btn custom_BTN"

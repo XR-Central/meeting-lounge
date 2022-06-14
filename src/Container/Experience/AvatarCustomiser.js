@@ -5,6 +5,7 @@ import "babylonjs-loaders";
 import BabylonScene from "./Scene";
 import type { SceneEventArgs } from "./Scene";
 import { SceneLoader } from "babylonjs";
+import { retargetAnims } from "./Player";
 
 type Props = {};
 
@@ -18,6 +19,8 @@ class AvatarCustomiser extends Component<Props, {}> {
     this.camera = "";
     this.light = "";
     this.state = {};
+
+    this.data = "";
 
     this.genders = [
       {
@@ -47,6 +50,7 @@ class AvatarCustomiser extends Component<Props, {}> {
 
     this.setupCamera();
     this.setupLights();
+    this.fetchData();
     this.loadModel();
     engine.hideLoadingUI();
 
@@ -58,12 +62,33 @@ class AvatarCustomiser extends Component<Props, {}> {
   };
 
   setupCamera = () => {
-    this.camera = new BABYLON.FreeCamera(
+    this.camera = new BABYLON.ArcRotateCamera(
       "Camera",
-      BABYLON.Vector3.Zero(),
+      1.57,
+      1.3,
+      4.2,
+      new BABYLON.Vector3(0, 1.7, 0),
       this.scene
     );
-    this.camera.rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
+    this.camera.attachControl(this.canvas, false);
+    this.camera.fov = 1;
+    this.camera.minZ = 0;
+    this.camera.upperRadiusLimit = 4.2;
+    this.camera.lowerRadiusLimit = 4.2;
+  };
+
+  resetCamera = () => {
+    this.camera.alpha = 1.57;
+    this.camera.beta = 1.3;
+  };
+
+  fetchData = () => {
+    fetch("/avatarData.json", {})
+      .then((res) => res.json())
+      .then((data) => {
+        this.data = data;
+        console.log(this.data);
+      });
   };
 
   setupLights = () => {
@@ -72,7 +97,7 @@ class AvatarCustomiser extends Component<Props, {}> {
       new BABYLON.Vector3(0, 1, 0),
       this.scene
     );
-    light.intensity = 0.7;
+    light.intensity = 1.5;
     this.scene.clearColor = BABYLON.Color3.White();
   };
 
@@ -80,16 +105,17 @@ class AvatarCustomiser extends Component<Props, {}> {
     SceneLoader.ImportMesh(
       "",
       "/",
-      "MALE_AVATAR.glb",
+      "male_armature_new.glb",
       this.scene,
       (mesh, particleSystems, skeleton, animationGroups) => {
         this.genders[0].root = mesh[0];
-        mesh[0].position = new BABYLON.Vector3(-5, -1.7, 0);
-        mesh[0].rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
+
+        mesh[0].position = new BABYLON.Vector3(0, 0, 0);
+        mesh[0].rotation = new BABYLON.Vector3(0, Math.PI, 0);
         mesh[0].scaling = new BABYLON.Vector3(2, 2, -2);
         mesh[0].animations.push(...animationGroups);
 
-        this.playIdleAnim(animationGroups);
+        this.importAnimsFromSkeleton(mesh[0]);
 
         const shadow = BABYLON.MeshBuilder.CreateDisc(
           "shadow",
@@ -101,25 +127,26 @@ class AvatarCustomiser extends Component<Props, {}> {
         const shadowMat = new BABYLON.StandardMaterial("shadowMat", this.scene);
         shadow.material = shadowMat;
         this.Holder = mesh[0];
-        // this.resetCharacter();
+        this.resetCharacter(mesh[0], skeleton[0]);
+        this.scene.debugLayer.show();
       }
     );
 
     SceneLoader.ImportMesh(
       "",
       "/",
-      "FEMALE_AVATAR.glb",
+      "female_armature_new.glb",
       this.scene,
       (mesh, particleSystems, skeleton, animationGroups) => {
         this.genders[1].root = mesh[0];
         mesh[0].setEnabled(false);
 
-        mesh[0].position = new BABYLON.Vector3(-5, -1.7, 0);
-        mesh[0].rotation = new BABYLON.Vector3(0, -Math.PI / 2, 0);
+        mesh[0].position = new BABYLON.Vector3(0, 0, 0);
+        mesh[0].rotation = new BABYLON.Vector3(0, Math.PI, 0);
         mesh[0].scaling = new BABYLON.Vector3(2, 2, -2);
         mesh[0].animations.push(...animationGroups);
 
-        this.playIdleAnim(animationGroups);
+        this.importAnimsFromSkeleton(mesh[0]);
 
         const shadow = BABYLON.MeshBuilder.CreateDisc(
           "shadow",
@@ -130,9 +157,32 @@ class AvatarCustomiser extends Component<Props, {}> {
         shadow.rotation = new BABYLON.Vector3(Math.PI / 2, Math.PI, 0);
         const shadowMat = new BABYLON.StandardMaterial("shadowMat", this.scene);
         shadow.material = shadowMat;
-        // this.resetCharacter();
       }
     );
+  };
+
+  importAnimsFromSkeleton = (target) => {
+    BABYLON.SceneLoader.ImportMeshAsync(
+      "",
+      "Skeleton_2.glb",
+      "",
+      this.scene
+    ).then((meshes) => {
+      const animSkeleton = meshes.skeletons[0];
+
+      const animations = retargetAnims(target, meshes.animationGroups);
+
+      target.animations = animations;
+      const idleAnim = target.animations.find(
+        (anim) => anim.name === "BREATHING_IDLE_ANIM"
+      );
+      idleAnim.play(true);
+
+      animSkeleton.dispose();
+      meshes.animationGroups.forEach((ag) => {
+        ag.dispose();
+      });
+    });
   };
 
   playIdleAnim = (animGroups) => {
@@ -140,42 +190,30 @@ class AvatarCustomiser extends Component<Props, {}> {
     idle.play(true);
   };
 
-  resetCharacter = () => {
-    const meshes = this.Holder._children[0].getChildren();
-    meshes.forEach((ch_mesh) => {
-      switch (ch_mesh.name.split("_")[0]) {
-        case "Hair":
-          ch_mesh.setEnabled(false);
-          if (ch_mesh.name.split("_")[1] == 0) {
-            ch_mesh.setEnabled(true);
+  resetCharacter = (character, skeleton) => {
+    BABYLON.SceneLoader.ImportMesh(
+      "",
+      "clothes/male/M_Default.glb",
+      "",
+      this.scene,
+      (mesh) => {
+        console.log(mesh);
+        const nodes = mesh[0].getDescendants(true);
+        const dress = nodes[0];
+
+        nodes.forEach((child) => {
+          if (child.name != "main" && child.name != dress.name) {
+            child.skeleton = skeleton;
+            child.parent = dress;
+            mesh?.skeleton?.dispose();
           }
-          break;
-        case "Top":
-          ch_mesh.setEnabled(false);
-          if (ch_mesh.name.split("_")[1] == 0) {
-            ch_mesh.setEnabled(true);
-          }
-          break;
-        case "Bottom":
-          ch_mesh.setEnabled(false);
-          if (ch_mesh.name.split("_")[1] == 0) {
-            ch_mesh.setEnabled(true);
-          }
-          break;
-        case "Eyeglass":
-          ch_mesh.setEnabled(false);
-          if (ch_mesh.name.split("_")[1] == 0) {
-            ch_mesh.setEnabled(true);
-          }
-          break;
-        case "Beard":
-          ch_mesh.setEnabled(false);
-          if (ch_mesh.name.split("_")[1] == 0) {
-            ch_mesh.setEnabled(true);
-          }
-          break;
+        });
+
+        dress.parent = character;
+        dress.rotation = BABYLON.Vector3.Zero();
+        dress.scaling = BABYLON.Vector3.One();
       }
-    });
+    );
   };
 
   stopBabylonRenderLoop = () => {
@@ -231,8 +269,8 @@ class AvatarCustomiser extends Component<Props, {}> {
   };
 
   changeSkinColor = (color) => {
-    this.Holder._children[0].getChildren().forEach((mesh) => {
-      if (mesh.name === "body_New") {
+    this.Holder.getChildMeshes().forEach((mesh) => {
+      if (mesh.name.includes("BASE")) {
         mesh.material.albedoColor =
           BABYLON.Color3.FromHexString(color).toLinearSpace();
       }
