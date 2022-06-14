@@ -104,12 +104,12 @@ class Viewer extends Component<Props, {}> {
     engine.runRenderLoop(() => {
       if (scene) {
         scene.render();
-        inputController(this.camera, scene);
-        if (localPlayer) {
-          if (localPlayer.parent.position.y != this.height) {
-            localPlayer.parent.position.y = this.height;
-          }
-        }
+        // inputController(this.camera, scene);
+        // if (localPlayer != undefined) {
+        //   if (localPlayer.parent.position.y != this.height) {
+        //     localPlayer.parent.position.y = this.height;
+        //   }
+        // }
       }
     });
   };
@@ -296,7 +296,8 @@ class Viewer extends Component<Props, {}> {
         this.bindMeshInteraction(meshes);
         this.props.setisExpLoading(false);
 
-        // this.scene.debugLayer.show();
+        console.log("hello", this.scene);
+        this.scene.debugLayer.show();
       },
       (e) => {
         this.props.setpercent(Math.floor((e.loaded / 2557528) * 100));

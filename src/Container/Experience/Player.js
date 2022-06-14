@@ -58,10 +58,8 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
           // const idleAnim = localPlayer.animations.find(
           //   (anim) => anim.name === "BREATHING_IDLE_ANIM"
           // );
-          const animations = retargetAnims(
-            meshes.animationGroups,
-            playerSkeleton
-          );
+          const animations = retargetAnims(localPlayer, meshes.animationGroups);
+
           localPlayer.animations = animations;
           const idleAnim = localPlayer.animations.find(
             (anim) => anim.name === "BREATHING_IDLE_ANIM"
@@ -154,12 +152,14 @@ export const spawnLocalPlayer = async (userid, camera, scene) => {
   );
 };
 
-export const retargetAnims = (animGroups, targetSkeleton) => {
+export const retargetAnims = (localPlayer, animations) => {
   const newAnimations = [];
-  animGroups.forEach((animGroup) => {
+  animations.forEach((animGroup) => {
     const newAnim = animGroup.clone(animGroup.name, (target) => {
-      const idx = targetSkeleton.getBoneIndexByName(target.name);
-      return targetSkeleton.bones[idx];
+      return localPlayer.getChildren(
+        (node) => node.name === target.name,
+        false
+      )[0];
     });
     newAnimations.push(newAnim);
   });
@@ -212,7 +212,7 @@ export const addNamePlate = (name, parent, scene, isLocalUser) => {
   namePlate.scaling = new BABYLON.Vector3(0.6, 0.25, 0.2);
 
   //Create dynamic texture
-  var advanceTexture = new GUI.AdvancedDynamicTexture.CreateForMesh(
+  var advanceTexture = GUI.AdvancedDynamicTexture.CreateForMesh(
     namePlate,
     400,
     150,
