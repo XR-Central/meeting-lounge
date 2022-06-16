@@ -31,13 +31,28 @@ class AvatarCustomiser extends Component<Props, {}> {
       },
     ];
 
-    this.previousProps = {
+    this.resetClothes = [
+      {
+        T: null,
+        B: null,
+        H: null,
+        Shoes: null,
+      },
+      {
+        T: null,
+        B: null,
+        H: null,
+        Shoes: null,
+      },
+    ];
+
+    this.avatarConfig = {
       Gender: 0,
       Beard: 0,
       Eyeglass: 0,
       Hair: 0,
-      Top: 0,
-      Bottom: 0,
+      T: 0,
+      B: 0,
       skinColor: "#B87352",
     };
     this.Holder = "";
@@ -51,7 +66,7 @@ class AvatarCustomiser extends Component<Props, {}> {
     this.setupCamera();
     this.setupLights();
     this.fetchData();
-    this.loadModel();
+    // this.loadModel();
     engine.hideLoadingUI();
 
     engine.runRenderLoop(() => {
@@ -87,7 +102,7 @@ class AvatarCustomiser extends Component<Props, {}> {
       .then((res) => res.json())
       .then((data) => {
         this.data = data;
-        console.log(this.data);
+        this.loadModel();
       });
   };
 
@@ -127,8 +142,9 @@ class AvatarCustomiser extends Component<Props, {}> {
         const shadowMat = new BABYLON.StandardMaterial("shadowMat", this.scene);
         shadow.material = shadowMat;
         this.Holder = mesh[0];
-        this.resetCharacter(mesh[0], skeleton[0]);
+        this.avatarConfig.Gender = 0;
         this.scene.debugLayer.show();
+        this.resetCharacter(mesh[0], 0);
       }
     );
 
@@ -157,6 +173,7 @@ class AvatarCustomiser extends Component<Props, {}> {
         shadow.rotation = new BABYLON.Vector3(Math.PI / 2, Math.PI, 0);
         const shadowMat = new BABYLON.StandardMaterial("shadowMat", this.scene);
         shadow.material = shadowMat;
+        this.resetCharacter(mesh[0], 1);
       }
     );
   };
@@ -182,6 +199,7 @@ class AvatarCustomiser extends Component<Props, {}> {
       meshes.animationGroups.forEach((ag) => {
         ag.dispose();
       });
+      meshes.meshes[0].dispose();
     });
   };
 
@@ -190,82 +208,150 @@ class AvatarCustomiser extends Component<Props, {}> {
     idle.play(true);
   };
 
-  resetCharacter = (character, skeleton) => {
-    BABYLON.SceneLoader.ImportMesh(
-      "",
-      "clothes/male/M_Default.glb",
-      "",
-      this.scene,
-      (mesh) => {
-        console.log(mesh);
-        const nodes = mesh[0].getDescendants(true);
-        const dress = nodes[0];
+  resetCharacter = async (character, genderIndex) => {
+    const skeleton = character.getChildMeshes()[0].skeleton;
+    const Genders = Object.keys(this.data.Gender);
+    const clothKeys = Object.keys(this.resetClothes[genderIndex]);
 
-        nodes.forEach((child) => {
-          if (child.name != "main" && child.name != dress.name) {
-            child.skeleton = skeleton;
-            child.parent = dress;
-            mesh?.skeleton?.dispose();
+    clothKeys.forEach(async (clothObj) => {
+      if (this.resetClothes[genderIndex][clothObj] == null) {
+        const importedAssetContainer =
+          await BABYLON.SceneLoader.LoadAssetContainerAsync(
+            `clothes/${this.data.Gender[Genders[genderIndex]][clothObj][0]}`,
+            "",
+            this.scene
+          );
+        const ch_Nodes = character.getDescendants(true);
+        ch_Nodes.forEach((child) => {
+          if (
+            child.name.includes(`_${clothObj}_`) ||
+            child.name.includes("_TB_")
+          ) {
+            child.dispose();
           }
         });
-
-        dress.parent = character;
-        dress.rotation = BABYLON.Vector3.Zero();
-        dress.scaling = BABYLON.Vector3.One();
+        this.resetClothes[genderIndex][clothObj] = importedAssetContainer;
       }
-    );
+
+      const importedAsset = this.resetClothes[genderIndex][
+        clothObj
+      ].instantiateModelsToScene((s) => s, false, { doNotInstantiate: true });
+
+      const nodes = importedAsset.rootNodes[0].getDescendants(true);
+      const dress = nodes[0];
+
+      nodes.forEach((child) => {
+        if (child.name != "main" && child.name != dress.name) {
+          console.log(child);
+          child.skeleton = skeleton;
+          child.parent = dress;
+        }
+      });
+
+      dress.parent = character;
+      dress.rotation = BABYLON.Vector3.Zero();
+      dress.scaling = BABYLON.Vector3.One();
+      importedAsset.skeletons[0].dispose();
+      importedAsset.rootNodes[0].dispose();
+    });
+
+    // const importedAsset2 = await BABYLON.SceneLoader.ImportMeshAsync(
+    //   "",
+    //   `clothes/${this.data.Gender[Genders[genderIndex]].B[0]}`,
+    //   "",
+    //   this.scene
+    // );
+    // // ch_Nodes.forEach((child) => {
+    // //   if (child.name.includes("_B_") || child.name.includes("_TB_")) {
+    // //     child.dispose();
+    // //   }
+    // // });
+    // const nodes2 = importedAsset2.meshes[0].getDescendants(true);
+    // const dress2 = nodes2[0];
+
+    // nodes2.forEach((child) => {
+    //   if (child.name != "main" && child.name != dress2.name) {
+    //     child.skeleton = skeleton;
+    //     child.parent = dress2;
+    //   }
+    // });
+
+    // dress2.parent = character;
+    // dress2.rotation = BABYLON.Vector3.Zero();
+    // dress2.scaling = BABYLON.Vector3.One();
+    // importedAsset2.skeletons[0].dispose();
+    // importedAsset2.meshes[0].dispose();
   };
 
   stopBabylonRenderLoop = () => {
     this.engine.stopRenderLoop();
   };
 
-  switchProps = (propName, i) => {
+  switchProps = async (propName, i) => {
     if (propName === "Gender") {
       this.genders[i].root.setEnabled(true);
       this.Holder.setEnabled(false);
       this.Holder = this.genders[i].root;
-      this.resetCharacter();
+      this.avatarConfig.Gender = i;
+
+      // await this.resetCharacter(this.genders[i].root, i);
       return;
     }
-    this.Holder._children[0].getChildren().forEach((mesh) => {
-      if (mesh.name == `${propName}_${this.previousProps[propName]}`) {
-        mesh.setEnabled(false);
+    const skeleton = this.Holder.getChildMeshes()[0].skeleton;
+    const Genders = Object.keys(this.data.Gender);
+    const meshUrl = `clothes/${
+      this.data.Gender[Genders[this.avatarConfig.Gender]][propName][i]
+    }`;
+    const importedAsset = await BABYLON.SceneLoader.ImportMeshAsync(
+      "",
+      meshUrl,
+      "",
+      this.scene
+    );
+
+    const nodes = importedAsset.meshes[0].getDescendants(true);
+    const dress = nodes.filter((value) => value.name != "main")[0];
+    let ch_Nodes = this.Holder.getDescendants(true);
+
+    const promises = [];
+    const propNameInitial = propName;
+    ch_Nodes.forEach((child) => {
+      if (child.name.includes("_TB_") && !meshUrl.includes("_TB_")) {
+        promises.push(
+          this.resetCharacter(this.Holder, this.avatarConfig.Gender)
+        );
       }
     });
-    this.Holder._children[0].getChildren().forEach((mesh) => {
-      if (mesh.name === `${propName}_${i}`) {
-        mesh.setEnabled(true);
-        this.previousProps[propName] = i;
+    await Promise.all(promises);
+
+    ch_Nodes = this.Holder.getDescendants(true);
+    ch_Nodes.forEach((child) => {
+      if (
+        child.name.includes(`_${propNameInitial}_`) ||
+        child.name.includes("_TB_")
+      ) {
+        child.dispose();
+      }
+      if (
+        meshUrl.includes("_TB_") &&
+        (child.name.includes("_T_") || child.name.includes("_B_"))
+      ) {
+        child.dispose();
       }
     });
-    // this.Holder.getChildMeshes().forEach((ch_mesh) => {
-    //   if (ch_mesh.name == propName + `_${this.selectedProps[propName]}`) {
-    //     ch_mesh.setEnabled(false);
-    //   }
-    // });
 
-    // this.Holder._children[0].getChildren().forEach((mesh) => {
-    //   if (mesh.name === `${propName}_${this.previousProps[propName]}`) {
-    //     mesh.setEnabled(false);
-    //     this.previousProps[propName] = i;
-    //   }
+    nodes.forEach((child) => {
+      if (child.name != "main" && child.name != dress.name) {
+        child.skeleton = skeleton;
+        child.parent = dress;
+      }
+    });
 
-    //   if (mesh.name === `${propName}_${i}`) {
-    //     mesh.setEnabled(true);
-    //   }
-    // });
-
-    // this.scene.getMeshByName(`${propName}_${this.selectedProps[propName]}`) ||
-    //   this.scene.getTransformNodeByName(
-    //     `${propName}_${this.selectedProps[propName]}`
-    //   );
-    // propMesh.setEnabled(false);
-    // this.selectedProps[propName] = i;
-    // propMesh =
-    //   this.scene.getMeshByName(`${propName}_${i}`) ||
-    //   this.scene.getTransformNodeByName(`${propName}_${i}`);
-    // propMesh.setEnabled(true);
+    dress.parent = this.Holder;
+    dress.rotation = BABYLON.Vector3.Zero();
+    dress.scaling = BABYLON.Vector3.One();
+    importedAsset.skeletons[0].dispose();
+    importedAsset.meshes[0].dispose();
   };
 
   changeSkinColor = (color) => {

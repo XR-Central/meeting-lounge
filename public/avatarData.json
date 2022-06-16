@@ -3,28 +3,30 @@
     "Male": {
       "Beard": 5,
       "Eyeglass": 4,
-      "Hair": 10,
-      "Top": [
-        "male/M_Default.glb",
-        "male/M_T_Blazer.glb",
-        "male/M_T_Kurta.glb",
-        "male/M_T_Turtleneck_shirt.glb",
-        "male/M_T_VestCoat.glb"
+      "H": ["Male/M_H_Style1.glb", "Male/M_H_Style2.glb"],
+      "T": [
+        "Male/M_T_Default.glb",
+        "Male/M_T_Blazer.glb",
+        "Male/M_T_Kurta.glb",
+        "Male/M_T_Turtleneck.glb",
+        "Male/M_T_VestCoat.glb"
       ],
-      "Bottom": ["male/M_B_Pajama.glb", "male/M_B_Jeans.glb"]
+      "B": ["Male/M_B_Default.glb","Male/M_B_Pajama.glb", "Male/M_B_Jeans.glb"],
+      "Shoes":["Male/M_Shoes_Casual.glb", "Male/M_Shoes_Sandals.glb"]
     },
     "Female": {
       "Beard": 0,
       "Eyeglass": 4,
-      "Hair": 5,
-      "Top": [
-        "F_TB_Default.glb",
-        "F_T_Kurti.glb",
-        "F_TB_Saree.glb",
-        "F_TB_Lehenga.glb",
-        "F_T_business-top.glb"
+      "H": ["Female/F_H_bob.glb", "Female/F_H_bun.glb"],
+      "T": [
+        "Female/F_T_Default.glb",
+        "Female/F_T_Kurti.glb",
+        "Female/F_TB_Saree.glb",
+        "Female/F_TB_Lehenga.glb",
+        "Female/F_T_BzTop.glb"
       ],
-      "Bottom": ["F_B_business-skirt.glb", "F_B_Leggings.glb"]
+      "B": ["Female/F_B_Default.glb","Female/F_B_BzSkirt.glb", "Female/F_B_Leggings.glb"],
+      "Shoes": ["Female/F_Shoes_Fancy.glb", "Female/F_Shoes_Flats.glb"]
     }
   }
 }

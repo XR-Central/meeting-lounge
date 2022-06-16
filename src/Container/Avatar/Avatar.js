@@ -30,13 +30,22 @@ let indexes = {
   Beard: 0,
   Eyeglass: 0,
   Hair: 0,
-  Top: 0,
-  Bottom: 0,
+  T: 0,
+  B: 0,
+  Shoes: 0,
   skinColor: "#B87352",
 };
 
 const resetIndexes = () => {
-  indexes = { ...indexes, Beard: 0, Eyeglass: 0, Hair: 0, Top: 0, Bottom: 0 };
+  indexes = {
+    ...indexes,
+    Beard: 0,
+    Eyeglass: 0,
+    Hair: 0,
+    T: 0,
+    B: 0,
+    Shoes: 0,
+  };
 };
 export default function Avatar({ auth }) {
   const [data, setdata] = useState();
@@ -65,14 +74,11 @@ export default function Avatar({ auth }) {
   };
   const onNext_Click = () => {
     let index = indexes[selectedProperty];
-
     if (selectedProperty == "") {
       return;
     }
-
     const selectedGender = Object.keys(data["Gender"])[indexes["Gender"]];
-    const arr = data["Gender"][selectedGender][selectedProperty];
-
+    const arr = data["Gender"][selectedGender][selectedProperty].length - 1;
     index++;
     if (index > arr) {
       index = 0;
@@ -85,16 +91,13 @@ export default function Avatar({ auth }) {
     if (selectedProperty == "") {
       return;
     }
-
     const selectedGender = Object.keys(data["Gender"])[indexes["Gender"]];
-    const arr = data["Gender"][selectedGender][selectedProperty];
-
+    const arr = data["Gender"][selectedGender][selectedProperty].length - 1;
     index--;
     if (index < 0) {
       index = arr;
     }
     indexes[selectedProperty] = index;
-
     switchProps(selectedProperty, index);
   };
   return (
@@ -104,21 +107,21 @@ export default function Avatar({ auth }) {
           <div className="customiser">
             <header>CUSTOMIZE YOUR AVATAR</header>
             <div className="Render_Container">
-              {selectedProperty != "Gender" && selectedProperty != "" && (
+              {
                 <div style={{ display: "flex" }}>
                   <button className="change_btn" onClick={onPrev_Click}>
                     <img src={lefttBTN} />
                   </button>
                 </div>
-              )}
+              }
               <AvatarCustomiser ref={ref} />
-              {selectedProperty != "Gender" && selectedProperty != "" && (
+              {
                 <div style={{ display: "flex" }}>
                   <button className="change_btn" onClick={onNext_Click}>
                     <img src={rightBTN} />
                   </button>
                 </div>
-              )}
+              }
             </div>
             <Circle
               className="color-picker"
@@ -167,39 +170,39 @@ export default function Avatar({ auth }) {
                 <img
                   src={selectedProperty == "Eyeglass" ? selectGlasses : Glasses}
                 />
-              </button>
-              <button
+              </button> */}
+              {/* <button
                 onClick={() => {
                   setselectedProperty("Hair");
                 }}
               >
                 <img src={selectedProperty == "Hair" ? selectHair : Hair} />
-              </button>
+              </button> */}
               <button
                 onClick={() => {
-                  setselectedProperty("Beard");
+                  setselectedProperty("Shoes");
                 }}
               >
                 <img
                   src={
-                    selectedProperty == "Beard" ? selectMoustache : Moustache
+                    selectedProperty == "Shoes" ? selectMoustache : Moustache
                   }
                 />
-              </button> */}
-              <button
-                onClick={() => {
-                  setselectedProperty("Top");
-                }}
-              >
-                <img src={selectedProperty == "Top" ? selectTshirt : Tshirt} />
               </button>
               <button
                 onClick={() => {
-                  setselectedProperty("Bottom");
+                  setselectedProperty("T");
+                }}
+              >
+                <img src={selectedProperty == "T" ? selectTshirt : Tshirt} />
+              </button>
+              <button
+                onClick={() => {
+                  setselectedProperty("B");
                 }}
               >
                 <img
-                  src={selectedProperty == "Bottom" ? selectTrousers : Trousers}
+                  src={selectedProperty == "B" ? selectTrousers : Trousers}
                 />
               </button>
             </div>
